@@ -1,10 +1,10 @@
-# AviTrack — Offline-First Digital Logbook & Early Warning System for Laying Hen Farms
+# AviTrack - Offline-First Digital Logbook & Early Warning System for Laying Hen Farms
 
 AviTrack replaces paper barn logbooks with a daily report that operators can complete even when connectivity is unreliable. It tracks flock size, feed, water, temperature, humidity, and mortality. Age-adjusted intake targets and early warnings help operators check conditions before leaving the barn and give veterinary and office staff a history to review.
 
-[Project Essay](../ESSAY.md) · [Apache License 2.0](../LICENSE)
+[Project Essay](../ESSAY.md) � [Apache License 2.0](../LICENSE)
 
-<!-- Add Desktop, Web, and Android screenshots and the 3–5 minute screencast link here. -->
+<!-- Add Desktop, Web, and Android screenshots and the 3-5 minute screencast link here. -->
 
 ## Kotlin Multiplatform architecture
 
@@ -15,11 +15,11 @@ AviTrack replaces paper barn logbooks with a daily report that operators can com
 | [`:androidApp`](./androidApp/) | Android application and activity entry point. |
 | [`:webApp`](./webApp/) | Browser entry point for WasmJs and the optional Kotlin/JS build. |
 
-**94.16% of production Kotlin is shared** (3,499 of 3,716 nonblank lines). The count includes all production source sets, including the optional JS and iOS code. Tests, Gradle scripts, and generated sources are excluded.
+**94.15% of production Kotlin is shared** (3,493 of 3,710 nonblank lines). The count includes all production source sets, including the optional JS and iOS code. Tests, Gradle scripts, and generated sources are excluded.
 
 | Production source set or module | Kotlin files | Nonblank lines |
 | --- | ---: | ---: |
-| `shared/src/commonMain` | 19 | 3,499 |
+| `shared/src/commonMain` | 19 | 3,493 |
 | `shared/src/jvmMain` | 1 | 47 |
 | `shared/src/androidMain` | 1 | 58 |
 | `shared/src/wasmJsMain` | 1 | 29 |
@@ -28,15 +28,15 @@ AviTrack replaces paper barn logbooks with a daily report that operators can com
 | `desktopApp` | 1 | 11 |
 | `androidApp` | 1 | 21 |
 | `webApp` | 1 | 9 |
-| **Total** | **28** | **3,716** |
+| **Total** | **28** | **3,710** |
 
 The hand-written `expect`/`actual` boundary is `CsvFileSaver`. Desktop writes to `Downloads` or `Descargas` under the home directory and falls back to the home directory. Android opens the system document picker. Web requests a browser download. The optional JS build has its own browser adapter. The iOS project retains a Swift entry point and a CSV stub.
 
 ## Daily reporting and early warnings
 
-- **99-week intake curve.** The report date, placement date (`placementEpochDay`), and placement age (`placementAgeWeeks`) determine flock age in whole weeks. The engine uses that age to calculate daily feed targets, including **75.0 g/bird at week 18** and **113.0 g/bird at week 28**. Feed warning limits are 90–110% of the target. Water limits scale with the feed target at 1.80–2.20 times its numeric value, in cm³/bird/day.
-- **Cumulative water meter.** `waterM3` is the meter reading in m³. A report cannot contain a reading below the previous one for the same barn. The engine divides the difference by the number of elapsed days, so a Saturday-to-Monday gap is averaged over two days. The first reading establishes a baseline.
-- **Environmental and mortality alerts.** Office staff can set the comfort range and analog/digital sensor deviation limit per barn. Defaults are 18.0–28.0 °C and 2.0 °C of sensor deviation. Daily mortality reduces the live-bird count. The fixed sustained-mortality warning threshold is more than 0.02% of live birds on at least three consecutive days without explanatory notes. Humidity and manure removal are recorded for context.
+- **99-week intake curve.** For weeks 18–99, the curve provides a technical reference calibrated with commercial laying-hen standards and input from poultry professionals. The report date and the barn's placement settings (`placementEpochDay` and `placementAgeWeeks`) determine flock age in whole weeks. The engine uses that age to calculate daily feed targets, including **75.0 g/bird at week 18** and **113.0 g/bird at week 28**. Feed warning limits are 90-110% of the target. Water limits scale with the feed target at 1.80-2.20 times its numeric value, in cm�/bird/day.
+- **Cumulative water meter.** `waterM3` is the meter reading in m�. A report cannot contain a reading below the previous one for the same barn. The engine divides the difference by the number of elapsed days, so a Saturday-to-Monday gap is averaged over two days. The first reading establishes a baseline.
+- **Environmental and mortality alerts.** Office staff can set the comfort range and analog/digital sensor deviation limit per barn. Defaults are 18.0-28.0 �C and 2.0 �C of sensor deviation. Daily mortality reduces the live-bird count. The fixed sustained-mortality warning threshold is more than 0.02% of live birds on at least three consecutive days. Any nonblank note in a daily report interrupts the consecutive-day mortality alert streak to avoid repeating warnings once an incident has been documented. Humidity and manure removal are recorded for context.
 - **EN/ES and Day/Night.** Switch language or theme from the UI. Decimal displays use `.` in English and `,` in Spanish. The Office Dashboard adapts to narrow and wide layouts and exports a CSV report for the selected barn.
 
 ### Offline behavior
@@ -96,8 +96,8 @@ The migration gives the `anon` role demo read, insert, and update access. The pr
 | Farm Operator | Carlos | `1234` |
 | Vet & Office | Dr. Elena | `0000` |
 
-1. **Open a barn and preview intake.** Sign in as **Carlos**, switch the header to **Offline**, and open **Barn 01 - North** or **Barn 02 - South**. In the bundled dataset, select **2026-11-18** using the **Date** button to see week **28** (North, **113.0 g/bird/day**) or week **18** (South, **75.0 g/bird/day**). These are ages on the seed date. The app recalculates the age for any other report date. Change **Daily feed consumption** and **Water meter reading** to see the per-bird estimates before saving. For example, on the North seed date, try approximately **2,030 kg** of feed and add **4.0 m³** to the **Previous reading**. If the cloud has replaced the bundled history, use a report date with a previous reading and follow the targets shown in the form.
-2. **Trigger an early warning.** Use **Date** to select an unused day after the latest report for that barn. Enter all required numeric values and set both temperature minima to **22.0 °C** and both maxima to **29.5 °C** to exceed the default comfort limit. Use a water reading at or above the prior reading (for North, roughly **4 m³** added per elapsed day in the seed example), humidity **62%**, and mortality **1**. Choose **Save**, then review the **Early Warning Detected** dialog. If a previous demo session changed the barn's comfort limit, enter paired maxima above the configured limit.
+1. **Open a barn and preview intake.** Sign in as **Carlos**, switch the header to **Offline**, and open **Barn 01 - North** or **Barn 02 - South**. In the bundled dataset, select **2026-11-18** using the **Date** button to see week **28** (North, **113.0 g/bird/day**) or week **18** (South, **75.0 g/bird/day**). These are ages on the seed date. The app recalculates the age for any other report date. Change **Daily feed consumption** and **Water meter reading** to see the per-bird estimates before saving. For example, on the North seed date, try approximately **2,030 kg** of feed and add **4.0 m�** to the **Previous reading**. If the cloud has replaced the bundled history, use a report date with a previous reading and follow the targets shown in the form.
+2. **Trigger an early warning.** Use **Date** to select an unused day after the latest report for that barn. Enter all required numeric values and set both temperature minima to **22.0 �C** and both maxima to **29.5 �C** to exceed the default comfort limit. Use a water reading at or above the prior reading (for North, roughly **4 m�** added per elapsed day in the seed example), humidity **62%**, and mortality **1**. Choose **Save**, then review the **Early Warning Detected** dialog. If a previous demo session changed the barn's comfort limit, enter paired maxima above the configured limit.
 3. **Observe session sync.** After closing the dialog, check that **Last submission** shows **Pending** (`PENDING`). Switch the header to **Online** and wait for **Synced** (`SYNCED`) after a successful upload. Keep the same app session open. A failed request leaves the report pending.
 4. **Review and export as Office staff.** Sign out and sign in as **Dr. Elena**. Switch between North and South to compare live birds, intake, active alerts, trends, and recent reports. Open **Barn settings** (**Configurar nave**) to inspect or edit placement date, placement age, and the comfort limit. For a test edit, use your own demo backend or switch **Offline** before saving. Choose **Export CSV** and check the confirmation and destination. Android prompts for a save location, Web uses browser downloads, and Desktop shows the saved path.
 

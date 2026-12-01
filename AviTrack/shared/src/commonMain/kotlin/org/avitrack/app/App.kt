@@ -55,7 +55,7 @@ import org.avitrack.app.ui.theme.AviTrackSecondaryButton
 import org.avitrack.app.ui.theme.AviTrackTheme
 import org.avitrack.app.ui.theme.LocalAviTrackColors
 
-private val HeaderBreakpoint = 768.dp
+private val HEADER_BREAKPOINT = 768.dp
 private val HeaderPadding = 16.dp
 private val HeaderSpacing = 8.dp
 private val WideHeaderSpacing = 12.dp
@@ -211,7 +211,7 @@ private fun AviTrackHeader(
     Surface(color = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val headerModifier = Modifier.fillMaxWidth().padding(horizontal = HeaderPadding)
-            if (maxWidth >= HeaderBreakpoint) {
+            if (maxWidth >= HEADER_BREAKPOINT) {
                 Row(
                     headerModifier.padding(vertical = HeaderSpacing),
                     verticalAlignment = Alignment.CenterVertically,

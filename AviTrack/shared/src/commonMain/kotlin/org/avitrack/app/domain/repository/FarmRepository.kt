@@ -11,8 +11,6 @@ interface FarmRepository {
     val activeAlerts: StateFlow<List<EarlyAlert>>
     val barnBreeds: StateFlow<Map<String, String>>
 
-    suspend fun addBarn(barn: Barn)
-
     suspend fun addBarn(barn: Barn, breed: String)
 
     suspend fun updateBarn(barn: Barn)
@@ -22,6 +20,4 @@ interface FarmRepository {
 
     /** Returns the number of local records that moved from pending to synced. */
     suspend fun syncPendingLogs(): Result<Int>
-
-    fun resetToDemoData()
 }

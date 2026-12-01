@@ -38,8 +38,6 @@ class OfflineFirstFarmRepository(
     override val activeAlerts: StateFlow<List<EarlyAlert>> = FarmStateFlow(state) { it.activeAlerts }
     override val barnBreeds: StateFlow<Map<String, String>> = FarmStateFlow(state) { it.barnBreeds }
 
-    override suspend fun addBarn(barn: Barn) = addBarn(barn, "")
-
     override suspend fun addBarn(barn: Barn, breed: String) {
         state.update { current ->
             require(current.barns.none { it.id == barn.id }) { "Duplicate barn ID." }
@@ -147,10 +145,6 @@ class OfflineFirstFarmRepository(
         throw cancelled
     } catch (failure: Exception) {
         Result.failure(failure)
-    }
-
-    override fun resetToDemoData() {
-        state.value = createDemoState()
     }
 
     private fun markSynced(uploadedLogs: List<DailyLog>, uploadedBarns: List<Barn>): Int {
