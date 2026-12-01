@@ -64,7 +64,7 @@ private const val CHART_DAYS = 14
 private const val RECENT_LOG_COUNT = 7
 private const val DECIMAL_SCALE = 10.0
 private const val MISSING_VALUE = "—"
-private val DashboardBreakpoint = 860.dp
+private val DASHBOARD_BREAKPOINT = 860.dp
 private val SidebarWidth = 230.dp
 private val DashboardPadding = 20.dp
 private val DashboardSpacing = 12.dp
@@ -97,7 +97,7 @@ fun OfficeDashboardScreen(
     val openBarnSettings = { showBarnSettings = true }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        if (maxWidth >= DashboardBreakpoint) {
+        if (maxWidth >= DASHBOARD_BREAKPOINT) {
             Row(Modifier.fillMaxSize()) {
                 Surface(
                     modifier = Modifier.width(SidebarWidth).fillMaxHeight(),
