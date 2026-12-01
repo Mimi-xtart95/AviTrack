@@ -48,6 +48,9 @@ import org.avitrack.app.domain.model.DailyLog
 import org.avitrack.app.domain.model.DailyMetrics
 import org.avitrack.app.domain.model.EarlyAlert
 import org.avitrack.app.domain.model.SyncStatus
+import org.avitrack.app.domain.time.currentEpochDay
+import org.avitrack.app.domain.time.formatEpochDay
+import org.avitrack.app.domain.time.parseEpochDay
 import org.avitrack.app.i18n.LocalStrings
 import org.avitrack.app.ui.theme.AviTrackCard
 import org.avitrack.app.ui.theme.AviTrackPrimaryButton
@@ -58,10 +61,7 @@ import org.avitrack.app.ui.theme.LocalAviTrackColors
 import kotlin.math.nextDown
 import kotlin.math.nextUp
 import kotlin.math.round
-import kotlin.time.Clock
-import kotlin.time.Instant
 
-private const val MILLIS_PER_DAY = 86_400_000L
 private const val MAX_LITTER_PERCENTAGE = 100
 private const val LITTER_PERCENTAGE_STEP = 10
 private const val WATER_METER_DECIMAL_SCALE = 100.0
@@ -160,7 +160,10 @@ fun BarnModeScreen(
                 },
             )
         }
-        Column(Modifier.widthIn(max = FormMaxWidth).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(FormSpacing)) {
+        Column(
+            modifier = Modifier.widthIn(max = FormMaxWidth).fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(FormSpacing),
+        ) {
             ReadingCard(
                 title = strings.environment,
                 fields = listOf(
@@ -191,7 +194,8 @@ fun BarnModeScreen(
             ) { field ->
                 when (field) {
                     Reading.FEED -> {
-                        val hint = strings.feedIntakeTarget.replace("{target}", targets.targetFeedGramsPerBird.toInt().toString())
+                        val target = targets.targetFeedGramsPerBird.toInt().toString()
+                        val hint = strings.feedIntakeTarget.replace("{target}", target)
                         IntakeEstimate(intakePreview?.feedGramsPerBird, strings.gramsPerBirdUnit, hint) {
                             outsideIntakeRange(it, targets.minFeedGramsPerBird, targets.maxFeedGramsPerBird)
                         }
@@ -530,7 +534,10 @@ private fun alertReading(barn: Barn, type: AlertType, result: PostSaveAlerts): A
             } else {
                 maxOf(log.analogTempMax, log.digitalTempMax)
             }
-            AlertReading(reading(value, strings.celsiusUnit), range(barn.comfortTempMin, barn.comfortTempMax, strings.celsiusUnit))
+            AlertReading(
+                reading(value, strings.celsiusUnit),
+                range(barn.comfortTempMin, barn.comfortTempMax, strings.celsiusUnit),
+            )
         }
         AlertType.SENSOR_DRIFT -> AlertReading(
             reading(metrics.sensorDriftCelsius, strings.celsiusUnit),
@@ -554,10 +561,6 @@ private fun alertReading(barn: Barn, type: AlertType, result: PostSaveAlerts): A
         AlertType.LOW_WATER_INTAKE, AlertType.HIGH_WATER_INTAKE -> AlertReading(
             reading(metrics.waterCubicCentimetersPerBird, strings.cubicCentimetersPerBirdUnit),
             range(targets.minWaterCm3PerBird, targets.maxWaterCm3PerBird, strings.cubicCentimetersPerBirdUnit),
-        )
-        AlertType.LOW_HUMIDITY, AlertType.HIGH_HUMIDITY -> AlertReading(
-            reading(log.relativeHumidityAvg, strings.percentUnit),
-            "50–75 ${strings.percentUnit}",
         )
     }
 }
@@ -639,19 +642,4 @@ private fun Map<Reading, String>.toLog(
         litterPercentage = litter,
         notes = notes.trim(),
     )
-}
-
-internal fun formatEpochDay(day: Int): String =
-    Instant.fromEpochMilliseconds(day * MILLIS_PER_DAY).toString().substringBefore('T')
-
-internal fun currentEpochDay(): Int = Clock.System.now().toEpochMilliseconds().floorDiv(MILLIS_PER_DAY).toInt()
-
-internal fun parseEpochDay(date: String): Int? {
-    val instant = try {
-        Instant.parse("${date}T00:00:00Z")
-    } catch (_: IllegalArgumentException) {
-        return null
-    }
-    val day = instant.toEpochMilliseconds().floorDiv(MILLIS_PER_DAY).toInt()
-    return day.takeIf { formatEpochDay(it) == date }
 }

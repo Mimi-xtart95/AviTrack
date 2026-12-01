@@ -121,7 +121,8 @@ fun App() {
                             onOnlineChange = { online -> scope.launch { viewModel.setOnline(online) } },
                             onThemeToggle = { viewModel.setDarkTheme(!isDarkTheme) },
                             onLanguageToggle = {
-                                viewModel.setLanguage(if (language == AppLanguage.EN) AppLanguage.ES else AppLanguage.EN)
+                                val nextLanguage = if (language == AppLanguage.EN) AppLanguage.ES else AppLanguage.EN
+                                viewModel.setLanguage(nextLanguage)
                             },
                             onLogout = viewModel::logout,
                         )
@@ -194,7 +195,10 @@ private fun AviTrackHeader(
         }
     }
     val networkControl: @Composable () -> Unit = {
-        Row(horizontalArrangement = Arrangement.spacedBy(HeaderSpacing), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(HeaderSpacing),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(networkStatus, style = MaterialTheme.typography.bodyMedium)
             Switch(
                 checked = online,

@@ -82,7 +82,11 @@ fun LoginScreen(
                             invalidPin = false
                         },
                     shape = ProfileCorner,
-                    color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                    color = if (selected) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surface
+                    },
                     border = BorderStroke(
                         ProfileBorder,
                         if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,

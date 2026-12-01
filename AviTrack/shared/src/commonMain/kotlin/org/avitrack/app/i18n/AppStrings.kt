@@ -12,7 +12,6 @@ enum class AppLanguage(val code: String, val label: String) {
 data class AlertText(val title: String, val description: String)
 
 data class AppStrings(
-    val barnMode: String,
     val officeDashboard: String,
     val language: String,
     val barn: String,
@@ -38,7 +37,6 @@ data class AppStrings(
     val birdsUnit: String,
     val birdsPerDayUnit: String,
     val kilogramsPerDayUnit: String,
-    val cubicMetersPerDayUnit: String,
     val gramsPerBirdPerDayUnit: String,
     val cubicCentimetersPerBirdPerDayUnit: String,
     val offline: String,
@@ -47,9 +45,7 @@ data class AppStrings(
     val syncFailed: String,
     val save: String,
     val sync: String,
-    val export: String,
     val exportCsv: String,
-    val csvExported: String,
     val csvExportFailed: String,
     val reportSavedTitle: String,
     val reportSavedSyncedBody: String,
@@ -137,8 +133,6 @@ data class AppStrings(
     private val highFeedIntake: AlertText,
     private val lowWaterIntake: AlertText,
     private val highWaterIntake: AlertText,
-    private val lowHumidity: AlertText,
-    private val highHumidity: AlertText,
 ) {
     fun alertText(type: AlertType): AlertText = when (type) {
         AlertType.LOW_TEMPERATURE -> lowTemperature
@@ -149,8 +143,6 @@ data class AppStrings(
         AlertType.HIGH_FEED_INTAKE -> highFeedIntake
         AlertType.LOW_WATER_INTAKE -> lowWaterIntake
         AlertType.HIGH_WATER_INTAKE -> highWaterIntake
-        AlertType.LOW_HUMIDITY -> lowHumidity
-        AlertType.HIGH_HUMIDITY -> highHumidity
     }
 
     fun syncStatusText(status: SyncStatus): String = when (status) {
@@ -161,7 +153,6 @@ data class AppStrings(
 }
 
 val EnglishStrings = AppStrings(
-    barnMode = "Barn Mode",
     officeDashboard = "Office Dashboard",
     language = "Language",
     barn = "Barn",
@@ -187,7 +178,6 @@ val EnglishStrings = AppStrings(
     birdsUnit = "birds",
     birdsPerDayUnit = "birds/day",
     kilogramsPerDayUnit = "kg/day",
-    cubicMetersPerDayUnit = "m³/day",
     gramsPerBirdPerDayUnit = "g/bird/day",
     cubicCentimetersPerBirdPerDayUnit = "cm³/bird/day",
     offline = "Offline",
@@ -196,9 +186,7 @@ val EnglishStrings = AppStrings(
     syncFailed = "Sync failed",
     save = "Save",
     sync = "Sync",
-    export = "Export",
     exportCsv = "Export CSV",
-    csvExported = "CSV exported",
     csvExportFailed = "Could not export CSV",
     reportSavedTitle = "Report saved",
     reportSavedSyncedBody = "Synced with the cloud.",
@@ -289,12 +277,9 @@ val EnglishStrings = AppStrings(
     highFeedIntake = AlertText("High feed intake", "Daily feed intake exceeded the range for this flock age."),
     lowWaterIntake = AlertText("Low water intake", "Daily water intake fell below the range for this flock age."),
     highWaterIntake = AlertText("High water intake", "Daily water intake exceeded the range for this flock age."),
-    lowHumidity = AlertText("Low humidity", "Average relative humidity fell below 50%."),
-    highHumidity = AlertText("High humidity", "Average relative humidity exceeded 75%."),
 )
 
 val SpanishStrings = AppStrings(
-    barnMode = "Modo nave",
     officeDashboard = "Panel de oficina",
     language = "Idioma",
     barn = "Nave",
@@ -320,7 +305,6 @@ val SpanishStrings = AppStrings(
     birdsUnit = "aves",
     birdsPerDayUnit = "aves/día",
     kilogramsPerDayUnit = "kg/día",
-    cubicMetersPerDayUnit = "m³/día",
     gramsPerBirdPerDayUnit = "g/ave/día",
     cubicCentimetersPerBirdPerDayUnit = "cm³/ave/día",
     offline = "Sin conexión",
@@ -329,9 +313,7 @@ val SpanishStrings = AppStrings(
     syncFailed = "Error de sincronización",
     save = "Guardar",
     sync = "Sincronizar",
-    export = "Exportar",
     exportCsv = "Exportar CSV",
-    csvExported = "CSV exportado",
     csvExportFailed = "No se pudo exportar el CSV",
     reportSavedTitle = "Parte guardado",
     reportSavedSyncedBody = "Sincronizado con la nube.",
@@ -401,7 +383,9 @@ val SpanishStrings = AppStrings(
     comfortTempMin = "Temperatura mínima de confort",
     comfortTempMax = "Temperatura máxima de confort",
     sensorDeviationMax = "Desviación máxima entre sensores",
-    invalidBarnSettings = "Introduce una fecha y edad válidas, temperaturas en orden y una desviación de sensores no negativa.",
+    invalidBarnSettings =
+        "Introduce una fecha y edad válidas, " +
+        "temperaturas en orden y una desviación de sensores no negativa.",
     gramsPerBirdUnit = "g/ave",
     cubicCentimetersPerBirdUnit = "cm³/ave",
     earlyWarningDetected = "Alerta Temprana Detectada",
@@ -419,14 +403,25 @@ val SpanishStrings = AppStrings(
     ),
     sustainedMortality = AlertText(
         "Mortalidad sostenida",
-        "Las bajas diarias superaron el 0,02 % de las aves vivas durante al menos tres días seguidos sin notas explicativas.",
+        "Las bajas diarias superaron el 0,02 % de las aves vivas " +
+        "durante al menos tres días seguidos sin notas explicativas.",
     ),
-    lowFeedIntake = AlertText("Consumo bajo de pienso", "El consumo diario de pienso quedó por debajo del rango para esta edad del lote."),
-    highFeedIntake = AlertText("Consumo alto de pienso", "El consumo diario de pienso superó el rango para esta edad del lote."),
-    lowWaterIntake = AlertText("Consumo bajo de agua", "El consumo diario de agua quedó por debajo del rango para esta edad del lote."),
-    highWaterIntake = AlertText("Consumo alto de agua", "El consumo diario de agua superó el rango para esta edad del lote."),
-    lowHumidity = AlertText("Humedad baja", "La humedad relativa media bajó del 50 %."),
-    highHumidity = AlertText("Humedad alta", "La humedad relativa media superó el 75 %."),
+    lowFeedIntake = AlertText(
+        "Consumo bajo de pienso",
+        "El consumo diario de pienso quedó por debajo del rango para esta edad del lote.",
+    ),
+    highFeedIntake = AlertText(
+        "Consumo alto de pienso",
+        "El consumo diario de pienso superó el rango para esta edad del lote.",
+    ),
+    lowWaterIntake = AlertText(
+        "Consumo bajo de agua",
+        "El consumo diario de agua quedó por debajo del rango para esta edad del lote.",
+    ),
+    highWaterIntake = AlertText(
+        "Consumo alto de agua",
+        "El consumo diario de agua superó el rango para esta edad del lote.",
+    ),
 )
 
 val LocalStrings = compositionLocalOf { EnglishStrings }
