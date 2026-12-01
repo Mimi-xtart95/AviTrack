@@ -50,7 +50,8 @@ class ZootechnicalEngineTest {
         ) + List(21) { 118 } + List(48) { 119 }
         expected.forEachIndexed { index, target ->
             val week = index + 1
-            assertEquals(target.toDouble(), ZootechnicalEngine.standardIntakeTargetsForWeek(week).targetFeedGramsPerBird)
+            val targets = ZootechnicalEngine.standardIntakeTargetsForWeek(week)
+            assertEquals(target.toDouble(), targets.targetFeedGramsPerBird)
         }
         assertEquals(11.0, ZootechnicalEngine.standardIntakeTargetsForWeek(0).targetFeedGramsPerBird)
         assertEquals(119.0, ZootechnicalEngine.standardIntakeTargetsForWeek(100).targetFeedGramsPerBird)

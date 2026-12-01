@@ -23,8 +23,6 @@ enum class AlertType {
     HIGH_FEED_INTAKE,
     LOW_WATER_INTAKE,
     HIGH_WATER_INTAKE,
-    LOW_HUMIDITY,
-    HIGH_HUMIDITY,
 }
 
 data class Barn(

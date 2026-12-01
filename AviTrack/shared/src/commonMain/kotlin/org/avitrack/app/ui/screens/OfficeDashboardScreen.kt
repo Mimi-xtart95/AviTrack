@@ -48,6 +48,9 @@ import org.avitrack.app.domain.model.Barn
 import org.avitrack.app.domain.model.DailyLog
 import org.avitrack.app.domain.model.DailyMetrics
 import org.avitrack.app.domain.model.EarlyAlert
+import org.avitrack.app.domain.time.currentEpochDay
+import org.avitrack.app.domain.time.formatEpochDay
+import org.avitrack.app.domain.time.parseEpochDay
 import org.avitrack.app.i18n.LocalStrings
 import org.avitrack.app.ui.theme.AviTrackCard
 import org.avitrack.app.ui.theme.AviTrackPrimaryButton
@@ -67,8 +70,8 @@ private val DashboardPadding = 20.dp
 private val DashboardSpacing = 12.dp
 private val BarnSettingsMaxHeight = 360.dp
 private val KpiSpacing = 16.dp
-private const val WideKpiColumns = 4
-private const val CompactKpiColumns = 2
+private const val WIDE_KPI_COLUMNS = 4
+private const val COMPACT_KPI_COLUMNS = 2
 private val ChartHeight = 112.dp
 private val ChartStroke = 2.dp
 private val ChartPointRadius = 3.dp
@@ -123,10 +126,10 @@ fun OfficeDashboardScreen(
                         }
                     }
                 }
-                DashboardContent(barn, logs, activeAlerts, Modifier.weight(1f), WideKpiColumns, openBarnSettings)
+                DashboardContent(barn, logs, activeAlerts, Modifier.weight(1f), WIDE_KPI_COLUMNS, openBarnSettings)
             }
         } else {
-            DashboardContent(barn, logs, activeAlerts, Modifier.fillMaxWidth(), CompactKpiColumns, openBarnSettings) {
+            DashboardContent(barn, logs, activeAlerts, Modifier.fillMaxWidth(), COMPACT_KPI_COLUMNS, openBarnSettings) {
                 DashboardNavigation(onBack, openCreateBarn, vertical = false)
             }
         }
@@ -268,7 +271,11 @@ private fun BarnConfigurationDialog(
     val today = currentEpochDay()
     var placementDate by remember(barn.id) {
         mutableStateOf(
-            if (barn.placementEpochDay == Barn.UNKNOWN_PLACEMENT_EPOCH_DAY) "" else formatEpochDay(barn.placementEpochDay),
+            if (barn.placementEpochDay == Barn.UNKNOWN_PLACEMENT_EPOCH_DAY) {
+                ""
+            } else {
+                formatEpochDay(barn.placementEpochDay)
+            },
         )
     }
     var age by remember(barn.id) { mutableStateOf(barn.placementAgeWeeks.toString()) }
@@ -518,7 +525,10 @@ private fun DashboardHistory(records: List<DashboardRecord>) {
                     Text("${strings.maximumTemperature} · ${withUnit(record.maxTemperature, strings.celsiusUnit)}")
                     Text(
                         "${strings.waterPerBird} · " +
-                            withUnit(record.metrics.waterCubicCentimetersPerBird, strings.cubicCentimetersPerBirdPerDayUnit),
+                            withUnit(
+                                record.metrics.waterCubicCentimetersPerBird,
+                                strings.cubicCentimetersPerBirdPerDayUnit,
+                            ),
                     )
                     Text("${strings.mortalityCount} · ${log.mortalityCount}")
                     val meterReading = if (log.waterM3.isFinite()) {

@@ -12,7 +12,9 @@ import java.nio.file.StandardOpenOption
 
 actual object CsvFileSaver {
     @Composable
-    actual fun rememberSave(onResult: (CsvExportResult) -> Unit): (String, String) -> Unit {
+    actual fun rememberSave(
+        onResult: (CsvExportResult) -> Unit,
+    ): (fileName: String, content: String) -> Unit {
         val scope = rememberCoroutineScope()
         return { name, content ->
             scope.launch {

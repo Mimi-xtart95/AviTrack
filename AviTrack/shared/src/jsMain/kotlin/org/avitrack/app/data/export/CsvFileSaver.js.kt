@@ -4,7 +4,9 @@ import androidx.compose.runtime.Composable
 
 actual object CsvFileSaver {
     @Composable
-    actual fun rememberSave(onResult: (CsvExportResult) -> Unit): (String, String) -> Unit = { fileName, content ->
+    actual fun rememberSave(
+        onResult: (CsvExportResult) -> Unit,
+    ): (fileName: String, content: String) -> Unit = { fileName, content ->
         val result = runCatching {
             downloadCsv(fileName, content)
             CsvExportResult.Saved(fileName, CsvExportLocation.BrowserDownloads)

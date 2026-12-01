@@ -36,7 +36,8 @@ object ZootechnicalEngine {
 
     fun flockAgeWeeksAt(barn: Barn, epochDay: Int): Int {
         val daysSincePlacement = (epochDay.toLong() - barn.placementEpochDay).coerceAtLeast(0)
-        return (barn.placementAgeWeeks + daysSincePlacement / DAYS_PER_WEEK).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        val ageWeeks = barn.placementAgeWeeks + daysSincePlacement / DAYS_PER_WEEK
+        return ageWeeks.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
     }
 
     fun standardIntakeTargetsForWeek(ageWeeks: Int): IntakeTargets {

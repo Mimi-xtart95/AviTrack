@@ -44,7 +44,7 @@ import org.avitrack.app.ui.theme.LocalAviTrackColors
 private val SelectionPadding = 20.dp
 private val SelectionSpacing = 16.dp
 private val SelectionBreakpoint = 768.dp
-private const val WideBarnColumnCount = 3
+private const val WIDE_BARN_COLUMN_COUNT = 3
 
 @Composable
 fun BarnSelectionScreen(
@@ -70,7 +70,7 @@ fun BarnSelectionScreen(
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth >= SelectionBreakpoint
-        val columnCount = if (wide) WideBarnColumnCount else 1
+        val columnCount = if (wide) WIDE_BARN_COLUMN_COUNT else 1
         val rows = remember(barns, columnCount) { barns.chunked(columnCount) }
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -108,7 +108,7 @@ fun BarnSelectionScreen(
                         row.forEach { barn ->
                             key(barn.id) { card(barn, Modifier.weight(1f)) }
                         }
-                        repeat(WideBarnColumnCount - row.size) { Spacer(Modifier.weight(1f)) }
+                        repeat(WIDE_BARN_COLUMN_COUNT - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 } else {
                     card(row.single(), Modifier.fillMaxWidth())

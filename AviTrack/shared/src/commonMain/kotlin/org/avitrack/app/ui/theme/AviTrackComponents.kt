@@ -49,7 +49,6 @@ private val BadgeDotSize = 8.dp
 private val BadgeItemSpacing = 6.dp
 private val ButtonIconSize = 18.dp
 private val ButtonItemSpacing = 8.dp
-private val DangerHover = Color(0xFFB91C1C)
 private const val SECONDARY_BORDER_ALPHA = 0.3f
 private const val BADGE_BACKGROUND_ALPHA = 0.2f
 private const val BADGE_BORDER_ALPHA = 0.4f
@@ -97,28 +96,6 @@ fun AviTrackSecondaryButton(
         textColor = colors.eggshellCanvas,
         fontWeight = FontWeight.Medium,
         border = BorderStroke(BorderWidth, colors.ochreAccent.copy(alpha = SECONDARY_BORDER_ALPHA)),
-    )
-}
-
-@Composable
-fun AviTrackDangerButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    icon: ImageVector? = null,
-) {
-    AviTrackButton(
-        text = text,
-        onClick = onClick,
-        modifier = modifier,
-        enabled = enabled,
-        icon = icon,
-        backgroundColor = LocalAviTrackColors.current.combCrimson,
-        hoveredColor = DangerHover,
-        textColor = Color.White,
-        fontWeight = FontWeight.Bold,
-        hasShadow = true,
     )
 }
 
