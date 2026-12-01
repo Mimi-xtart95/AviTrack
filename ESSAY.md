@@ -1,0 +1,11 @@
+# AviTrack — Project Essay
+
+**Author:** Mireia Martínez — Madrid, Spain
+
+I am a final-year Multiplatform Application Development (DAM) student in Madrid, with a prior vocational degree in Microcomputer Systems and Networks (SMR) and specialized training in cybersecurity, including hands-on SIEM monitoring experience. My technical background spans Kotlin, Java, Python, SQL, and web development, driven by a strong interest in building practical, resilient software that solves everyday operational problems.
+
+Before transitioning fully into software engineering, I spent two years in the purchasing department of a major Spanish supermarket chain, specifically managing egg procurement. Part of my role involved visiting egg suppliers to conduct quality audits. During those visits, I repeatedly noticed that daily barn logbooks were still recorded on paper, even though farms closely monitor critical variables such as feed consumption by flock age, water intake, ambient temperature, and mortality rates.
+
+AviTrack was born from combining that industry insight with technical guidance from contacts I kept from that period. Together, we translated real poultry-farming parameters—such as a 99-week commercial layer feed and water curve, cumulative water meter tracking across weekend gaps, sensor drift detection, and barn-specific thermal comfort limits—into an offline-first digital logbook and early-warning system.
+
+I built AviTrack with **Kotlin Multiplatform** and **Compose Multiplatform**, sharing **94.16%** of production Kotlin code across **Android**, **Desktop (JVM)**, and **Web (WasmJs)**, with platform-specific `expect/actual` adapters isolated to native CSV file exports. The shared domain engine (`ZootechnicalEngine`) performs all calculations and early-warning evaluations purely in `commonMain`, backed by **Ktor** and **kotlinx.serialization** for offline-first synchronization with a **Supabase** PostgreSQL REST API. This architecture allows farm workers to log daily metrics inside barns without connectivity while giving veterinarians instant analytical oversight across devices.
