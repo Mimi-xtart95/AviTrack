@@ -25,10 +25,10 @@ object DemoFarmSeed {
 
     private val dailyVariation = listOf(-0.4, 0.1, 0.4, -0.2, 0.0, 0.3, -0.1)
     private val southBarnStressDays = listOf(
-        StressDay(waterPerBird = 286.0, digitalTempMax = 27.2, mortalityCount = 2),
-        StressDay(waterPerBird = 294.0, digitalTempMax = 28.1, mortalityCount = 4),
-        StressDay(waterPerBird = 303.0, digitalTempMax = 28.8, mortalityCount = 5),
-        StressDay(waterPerBird = 314.0, digitalTempMax = 29.5, mortalityCount = 6),
+        StressDay(digitalTempMax = 27.2, mortalityCount = 2),
+        StressDay(digitalTempMax = 28.1, mortalityCount = 4),
+        StressDay(digitalTempMax = 28.8, mortalityCount = 5),
+        StressDay(digitalTempMax = 29.5, mortalityCount = 6),
     )
 
     /** The strain is demo metadata keyed by barn ID because Barn has no strain field. */
@@ -67,8 +67,7 @@ object DemoFarmSeed {
             val age = ZootechnicalEngine.flockAgeWeeksAt(barn, epochDay)
             val targets = ZootechnicalEngine.standardIntakeTargetsForWeek(age)
             val feedPerBird = targets.targetFeedGramsPerBird + variation
-            val waterPerBird = stressDay?.waterPerBird ?:
-                ((targets.minWaterCm3PerBird + targets.maxWaterCm3PerBird) / 2 + variation)
+            val waterPerBird = (targets.minWaterCm3PerBird + targets.maxWaterCm3PerBird) / 2 + variation
             if (dayIndex > 0) waterMeterM3 += waterPerBird * aliveBirds / CUBIC_CENTIMETERS_PER_CUBIC_METER
             val digitalTempMin = STABLE_MIN_TEMPERATURE + variation
             val digitalTempMax = stressDay?.digitalTempMax ?: (STABLE_MAX_TEMPERATURE + variation)
@@ -90,7 +89,6 @@ object DemoFarmSeed {
     }
 
     private data class StressDay(
-        val waterPerBird: Double,
         val digitalTempMax: Double,
         val mortalityCount: Int,
     )

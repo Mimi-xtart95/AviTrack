@@ -219,7 +219,9 @@ fun BarnModeScreen(
                             intakePreview?.waterCubicCentimetersPerBird,
                             strings.cubicCentimetersPerBirdUnit,
                             strings.waterIntakeTarget.replace(
-                                "{range}", "${targets.minWaterCm3PerBird.toInt()}–${targets.maxWaterCm3PerBird.toInt()}",
+                                "{range}",
+                                "${formatReading(targets.minWaterCm3PerBird, strings.decimalSeparator)}–" +
+                                    formatReading(targets.maxWaterCm3PerBird, strings.decimalSeparator),
                             ),
                             showZero = true,
                         ) {
@@ -560,7 +562,7 @@ private fun alertReading(barn: Barn, type: AlertType, result: PostSaveAlerts): A
     }
 }
 
-private fun formatReading(value: Double, decimalSeparator: String, scale: Double = DISPLAY_SCALE): String =
+internal fun formatReading(value: Double, decimalSeparator: String, scale: Double = DISPLAY_SCALE): String =
     (round(value * scale) / scale).toString().removeSuffix(".0").replace(".", decimalSeparator)
 
 internal fun formatWaterMeterReading(value: Double, decimalSeparator: String): String =

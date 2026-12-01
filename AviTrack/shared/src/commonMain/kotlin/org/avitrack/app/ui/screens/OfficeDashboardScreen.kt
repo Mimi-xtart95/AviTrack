@@ -234,7 +234,8 @@ private fun DashboardContent(
             KpiSummary(
                 strings.averageWater,
                 withUnit(averageWater, strings.cubicCentimetersPerBirdPerDayUnit),
-                "${strings.referenceRange} · ${targets.minWaterCm3PerBird.toInt()}–${targets.maxWaterCm3PerBird.toInt()} " +
+                "${strings.referenceRange} · ${formatReading(targets.minWaterCm3PerBird, strings.decimalSeparator)}–" +
+                    formatReading(targets.maxWaterCm3PerBird, strings.decimalSeparator) + " " +
                     strings.cubicCentimetersPerBirdPerDayUnit,
             ),
             KpiSummary(strings.activeAlerts, alerts.size.toString()),

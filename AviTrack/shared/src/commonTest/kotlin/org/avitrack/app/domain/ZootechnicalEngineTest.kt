@@ -42,21 +42,50 @@ class ZootechnicalEngineTest {
     }
 
     @Test
+    fun usesExactWeeklyFeedTargetsAndClampsOutOfRangeAges() {
+        val expected = listOf(
+            11, 17, 22, 28, 35, 41, 47, 51, 55, 58,
+            60, 64, 65, 68, 70, 71, 72, 75, 81, 93,
+            95, 98, 100, 103, 105, 108, 110, 113, 116, 118,
+        ) + List(21) { 118 } + List(48) { 119 }
+        expected.forEachIndexed { index, target ->
+            val week = index + 1
+            assertEquals(target.toDouble(), ZootechnicalEngine.standardIntakeTargetsForWeek(week).targetFeedGramsPerBird)
+        }
+        assertEquals(11.0, ZootechnicalEngine.standardIntakeTargetsForWeek(0).targetFeedGramsPerBird)
+        assertEquals(119.0, ZootechnicalEngine.standardIntakeTargetsForWeek(100).targetFeedGramsPerBird)
+    }
+
+    @Test
+    fun derivesFeedAndWaterRangesFromTheWeeklyTarget() {
+        val young = ZootechnicalEngine.standardIntakeTargetsForWeek(18)
+        assertEquals(67.5, young.minFeedGramsPerBird)
+        assertEquals(82.5, young.maxFeedGramsPerBird)
+        assertEquals(135.0, young.minWaterCm3PerBird)
+        assertEquals(165.0, young.maxWaterCm3PerBird)
+        val peak = ZootechnicalEngine.standardIntakeTargetsForWeek(30)
+        assertEquals(106.2, peak.minFeedGramsPerBird)
+        assertEquals(129.8, peak.maxFeedGramsPerBird)
+        assertEquals(212.4, peak.minWaterCm3PerBird)
+        assertEquals(259.6, peak.maxWaterCm3PerBird)
+    }
+
+    @Test
     fun sameFeedIntakeIsNormalAtPlacementButLowAtPeak() {
         val young = barn.copy(placementAgeWeeks = 18)
-        val log = normalLog.copy(feedKg = 92.0)
+        val log = normalLog.copy(feedKg = 75.0)
         assertTrue(ZootechnicalEngine.evaluateAlerts(young, log).isEmpty())
         assertEquals(setOf(AlertType.LOW_FEED_INTAKE), alertTypes(log))
         val metrics = ZootechnicalEngine.calculateDailyMetrics(young, log)
         assertEquals(18, metrics.flockAgeWeeks)
-        assertEquals(94.0, metrics.intakeTargets.targetFeedGramsPerBird)
-        assertEquals(118.0, ZootechnicalEngine.calculateDailyMetrics(barn, log).intakeTargets.targetFeedGramsPerBird)
+        assertEquals(75.0, metrics.intakeTargets.targetFeedGramsPerBird)
+        assertEquals(113.0, ZootechnicalEngine.calculateDailyMetrics(barn, log).intakeTargets.targetFeedGramsPerBird)
     }
 
     @Test
     fun usesWaterRangeForTheAgeOnTheLogDate() {
         val young = barn.copy(placementAgeWeeks = 18)
-        val log = normalLog.copy(epochDay = SECOND_EPOCH_DAY, feedKg = 94.0, waterM3 = 1_200.230)
+        val log = normalLog.copy(epochDay = SECOND_EPOCH_DAY, feedKg = 75.0, waterM3 = 1_200.230)
         val history = listOf(normalLog)
         assertEquals(
             listOf(AlertType.HIGH_WATER_INTAKE),
@@ -105,11 +134,11 @@ class ZootechnicalEngineTest {
 
     @Test
     fun acceptsBothWaterIntakeLimits() {
-        val lowerLimit = normalLog.copy(epochDay = SECOND_EPOCH_DAY, waterM3 = 1_200.210)
-        val upperLimit = normalLog.copy(epochDay = SECOND_EPOCH_DAY, waterM3 = 1_200.260)
+        val lowerLimit = normalLog.copy(epochDay = SECOND_EPOCH_DAY, waterM3 = 1_200.2034)
+        val upperLimit = normalLog.copy(epochDay = SECOND_EPOCH_DAY, waterM3 = 1_200.2486)
         val history = listOf(normalLog)
 
-        for ((expected, log) in listOf(210.0 to lowerLimit, 260.0 to upperLimit)) {
+        for ((expected, log) in listOf(203.4 to lowerLimit, 248.6 to upperLimit)) {
             val water = ZootechnicalEngine.calculateDailyMetrics(barn, log, history).waterCubicCentimetersPerBird
             assertEquals(expected, assertNotNull(water), WATER_TOLERANCE)
             assertTrue(alertTypes(log, history).isEmpty())
@@ -153,7 +182,7 @@ class ZootechnicalEngineTest {
     }
 
     @Test
-    fun demoMeterReadingsIncreaseAndPreserveTheWaterAlertScenario() {
+    fun demoReadingsIncreaseWithoutIntakeAlerts() {
         val (barns, logs) = DemoFarmSeed.createDemoDataset()
         assertEquals(2, barns.size)
         assertTrue(barns.all { it.comfortTempMax == 28.0 })
@@ -163,10 +192,17 @@ class ZootechnicalEngineTest {
         val alertsByBarn = barns.map { demoBarn ->
             val history = logs.filter { it.barnId == demoBarn.id }.sortedBy { it.epochDay }
             assertTrue(history.zipWithNext().all { (earlier, later) -> earlier.waterM3 < later.waterM3 })
+            val intakeAlerts = setOf(
+                AlertType.LOW_FEED_INTAKE, AlertType.HIGH_FEED_INTAKE,
+                AlertType.LOW_WATER_INTAKE, AlertType.HIGH_WATER_INTAKE,
+            )
+            for (log in history) {
+                assertTrue(ZootechnicalEngine.evaluateAlerts(demoBarn, log, history).none { it.type in intakeAlerts })
+            }
             ZootechnicalEngine.evaluateAlerts(demoBarn, history.last(), history).map { it.type }
         }
         assertTrue(alertsByBarn.first().isEmpty())
-        assertTrue(AlertType.HIGH_WATER_INTAKE in alertsByBarn.last())
+        assertEquals(setOf(AlertType.HIGH_TEMPERATURE, AlertType.SUSTAINED_MORTALITY), alertsByBarn.last().toSet())
     }
 
     @Test

@@ -8,6 +8,7 @@ import org.avitrack.app.domain.model.DailyMetrics
 import org.avitrack.app.domain.model.EarlyAlert
 import org.avitrack.app.domain.model.IntakeTargets
 import kotlin.math.abs
+import kotlin.math.round
 
 object ZootechnicalEngine {
     private const val DAYS_PER_WEEK = 7
@@ -16,19 +17,45 @@ object ZootechnicalEngine {
     private const val GRAMS_PER_KILOGRAM = 1_000.0
     private const val CUBIC_CENTIMETERS_PER_CUBIC_METER = 1_000_000.0
     private const val PERCENT_MULTIPLIER = 100.0
+    private const val FIRST_INTAKE_WEEK = 1
+    private const val LAST_INTAKE_WEEK = 99
+    private const val LAST_PEAK_INTAKE_WEEK = 51
+    private const val PEAK_FEED_TARGET = 118.0
+    private const val LATE_FEED_TARGET = 119.0
+    private const val MIN_FEED_FACTOR = 0.90
+    private const val MAX_FEED_FACTOR = 1.10
+    private const val MIN_WATER_FACTOR = 1.80
+    private const val MAX_WATER_FACTOR = 2.20
+    private const val TENTHS_SCALE = 10.0
+
+    private val feedTargetsByWeek = intArrayOf(
+        11, 17, 22, 28, 35, 41, 47, 51, 55, 58,
+        60, 64, 65, 68, 70, 71, 72, 75, 81, 93,
+        95, 98, 100, 103, 105, 108, 110, 113, 116, 118,
+    )
 
     fun flockAgeWeeksAt(barn: Barn, epochDay: Int): Int {
         val daysSincePlacement = (epochDay.toLong() - barn.placementEpochDay).coerceAtLeast(0)
         return (barn.placementAgeWeeks + daysSincePlacement / DAYS_PER_WEEK).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
     }
 
-    fun standardIntakeTargetsForWeek(ageWeeks: Int): IntakeTargets = when {
-        ageWeeks < 18 -> IntakeTargets(82.0, 74.0, 92.0, 150.0, 195.0)
-        ageWeeks <= 19 -> IntakeTargets(94.0, 84.0, 104.0, 170.0, 220.0)
-        ageWeeks <= 22 -> IntakeTargets(108.0, 96.0, 118.0, 195.0, 245.0)
-        ageWeeks <= 50 -> IntakeTargets(118.0, 105.0, 130.0, 210.0, 260.0)
-        else -> IntakeTargets(114.0, 102.0, 126.0, 205.0, 255.0)
+    fun standardIntakeTargetsForWeek(ageWeeks: Int): IntakeTargets {
+        val week = ageWeeks.coerceIn(FIRST_INTAKE_WEEK, LAST_INTAKE_WEEK)
+        val target = when {
+            week <= feedTargetsByWeek.size -> feedTargetsByWeek[week - FIRST_INTAKE_WEEK].toDouble()
+            week <= LAST_PEAK_INTAKE_WEEK -> PEAK_FEED_TARGET
+            else -> LATE_FEED_TARGET
+        }
+        return IntakeTargets(
+            targetFeedGramsPerBird = target,
+            minFeedGramsPerBird = roundToTenths(target * MIN_FEED_FACTOR),
+            maxFeedGramsPerBird = roundToTenths(target * MAX_FEED_FACTOR),
+            minWaterCm3PerBird = roundToTenths(target * MIN_WATER_FACTOR),
+            maxWaterCm3PerBird = roundToTenths(target * MAX_WATER_FACTOR),
+        )
     }
+
+    private fun roundToTenths(value: Double): Double = round(value * TENTHS_SCALE) / TENTHS_SCALE
 
     /** Uses one log per farm-local date for the barn, through the desired cutoff date. */
     fun calculateAliveBirds(barn: Barn, logs: Iterable<DailyLog>): Int {
