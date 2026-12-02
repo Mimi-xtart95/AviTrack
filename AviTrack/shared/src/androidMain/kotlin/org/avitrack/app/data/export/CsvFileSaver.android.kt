@@ -17,7 +17,9 @@ actual object CsvFileSaver {
     private data class PendingExport(val name: String, val content: String)
 
     @Composable
-    actual fun rememberSave(onResult: (CsvExportResult) -> Unit): (String, String) -> Unit {
+    actual fun rememberSave(
+        onResult: (CsvExportResult) -> Unit,
+    ): (fileName: String, content: String) -> Unit {
         val resolver = LocalContext.current.contentResolver
         val scope = rememberCoroutineScope()
         val pending = remember { mutableStateOf<PendingExport?>(null) }

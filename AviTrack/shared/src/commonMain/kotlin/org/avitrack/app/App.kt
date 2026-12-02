@@ -41,9 +41,9 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.avitrack.app.data.repository.OfflineFirstFarmRepository
 import org.avitrack.app.i18n.AppLanguage
-import org.avitrack.app.i18n.ENGLISH_STRINGS
+import org.avitrack.app.i18n.EnglishStrings
 import org.avitrack.app.i18n.LocalStrings
-import org.avitrack.app.i18n.SPANISH_STRINGS
+import org.avitrack.app.i18n.SpanishStrings
 import org.avitrack.app.ui.screens.BarnModeScreen
 import org.avitrack.app.ui.screens.BarnSelectionScreen
 import org.avitrack.app.ui.screens.LoginScreen
@@ -55,14 +55,14 @@ import org.avitrack.app.ui.theme.AviTrackSecondaryButton
 import org.avitrack.app.ui.theme.AviTrackTheme
 import org.avitrack.app.ui.theme.LocalAviTrackColors
 
-private val HEADER_BREAKPOINT = 768.dp
-private val HEADER_PADDING = 16.dp
-private val HEADER_SPACING = 8.dp
-private val WIDE_HEADER_SPACING = 12.dp
-private val WIDE_IDENTITY_MAX_WIDTH = 210.dp
+private val HeaderBreakpoint = 768.dp
+private val HeaderPadding = 16.dp
+private val HeaderSpacing = 8.dp
+private val WideHeaderSpacing = 12.dp
+private val WideIdentityMaxWidth = 210.dp
 private val CompactHeaderShape = RoundedCornerShape(12.dp)
 private val CompactHeaderButtonPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
-private val COMPACT_HEADER_BORDER_WIDTH = 1.dp
+private val CompactHeaderBorderWidth = 1.dp
 private const val COMPACT_HEADER_BORDER_ALPHA = 0.3f
 
 @Composable
@@ -90,8 +90,8 @@ fun App() {
     val alerts by viewModel.activeAlerts.collectAsState()
     val selectedBarn = barns.find { it.id == barnId }
     val strings = when (language) {
-        AppLanguage.EN -> ENGLISH_STRINGS
-        AppLanguage.ES -> SPANISH_STRINGS
+        AppLanguage.EN -> EnglishStrings
+        AppLanguage.ES -> SpanishStrings
     }
 
     AviTrackTheme(darkTheme = isDarkTheme) {
@@ -194,7 +194,7 @@ private fun AviTrackHeader(
         }
     }
     val networkControl: @Composable () -> Unit = {
-        Row(horizontalArrangement = Arrangement.spacedBy(HEADER_SPACING), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(HeaderSpacing), verticalAlignment = Alignment.CenterVertically) {
             Text(networkStatus, style = MaterialTheme.typography.bodyMedium)
             Switch(
                 checked = online,
@@ -206,16 +206,16 @@ private fun AviTrackHeader(
 
     Surface(color = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val headerModifier = Modifier.fillMaxWidth().padding(horizontal = HEADER_PADDING)
-            if (maxWidth >= HEADER_BREAKPOINT) {
+            val headerModifier = Modifier.fillMaxWidth().padding(horizontal = HeaderPadding)
+            if (maxWidth >= HeaderBreakpoint) {
                 Row(
-                    headerModifier.padding(vertical = HEADER_SPACING),
+                    headerModifier.padding(vertical = HeaderSpacing),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    identity(Modifier.widthIn(max = WIDE_IDENTITY_MAX_WIDTH))
+                    identity(Modifier.widthIn(max = WideIdentityMaxWidth))
                     Spacer(Modifier.weight(1f))
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(WIDE_HEADER_SPACING),
+                        horizontalArrangement = Arrangement.spacedBy(WideHeaderSpacing),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         networkControl()
@@ -228,13 +228,13 @@ private fun AviTrackHeader(
                 Column(headerModifier) {
                     Row(
                         Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(HEADER_SPACING),
+                        horizontalArrangement = Arrangement.spacedBy(HeaderSpacing),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         identity(Modifier.weight(1f))
                         networkControl()
                     }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(HEADER_SPACING)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(HeaderSpacing)) {
                         CompactHeaderButton(themeLabel, onThemeToggle, Modifier.weight(1f))
                         CompactHeaderButton(language.name, onLanguageToggle, Modifier.weight(1f), strings.language)
                         CompactHeaderButton(strings.signOut, onLogout, Modifier.weight(1f))
@@ -268,7 +268,7 @@ private fun CompactHeaderButton(
             contentColor = colors.eggshellCanvas,
         ),
         contentPadding = CompactHeaderButtonPadding,
-        border = BorderStroke(COMPACT_HEADER_BORDER_WIDTH, colors.ochreAccent.copy(alpha = COMPACT_HEADER_BORDER_ALPHA)),
+        border = BorderStroke(CompactHeaderBorderWidth, colors.ochreAccent.copy(alpha = COMPACT_HEADER_BORDER_ALPHA)),
         interactionSource = interactionSource,
     ) {
         Text(text, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
