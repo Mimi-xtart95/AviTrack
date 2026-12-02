@@ -3,7 +3,7 @@ package org.avitrack.app
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class SharedLogicIOSTest {
+class IosSharedLogicTest {
 
     @Test
     fun example() {

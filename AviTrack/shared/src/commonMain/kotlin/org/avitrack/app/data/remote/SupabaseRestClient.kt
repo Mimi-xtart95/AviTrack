@@ -124,17 +124,31 @@ internal interface RemoteRow {
 @Serializable
 @OptIn(ExperimentalSerializationApi::class)
 internal data class BarnRow(
-    @SerialName("id") override val id: String,
-    @SerialName("name") val name: String,
-    @SerialName("breed") val breed: String,
-    @SerialName("initial_bird_count") val initialBirdCount: Int,
-    @SerialName("created_at") val createdAt: String? = null,
-    @EncodeDefault @SerialName("placement_epoch_day")
+    @SerialName("id")
+    override val id: String,
+    @SerialName("name")
+    val name: String,
+    @SerialName("breed")
+    val breed: String,
+    @SerialName("initial_bird_count")
+    val initialBirdCount: Int,
+    @SerialName("created_at")
+    val createdAt: String? = null,
+    @EncodeDefault
+    @SerialName("placement_epoch_day")
     val placementEpochDay: Int = Barn.UNKNOWN_PLACEMENT_EPOCH_DAY,
-    @EncodeDefault @SerialName("placement_age_weeks") val placementAgeWeeks: Int = 18,
-    @EncodeDefault @SerialName("comfort_temp_min") val comfortTempMin: Double = 18.0,
-    @EncodeDefault @SerialName("comfort_temp_max") val comfortTempMax: Double = 28.0,
-    @EncodeDefault @SerialName("sensor_deviation_max") val sensorDeviationMax: Double = 2.0,
+    @EncodeDefault
+    @SerialName("placement_age_weeks")
+    val placementAgeWeeks: Int = 18,
+    @EncodeDefault
+    @SerialName("comfort_temp_min")
+    val comfortTempMin: Double = 18.0,
+    @EncodeDefault
+    @SerialName("comfort_temp_max")
+    val comfortTempMax: Double = 28.0,
+    @EncodeDefault
+    @SerialName("sensor_deviation_max")
+    val sensorDeviationMax: Double = 2.0,
 ) : RemoteRow {
     fun toBarn(): Barn = Barn(
         id, name, initialBirdCount, placementEpochDay, placementAgeWeeks, comfortTempMin, comfortTempMax,
@@ -158,20 +172,34 @@ internal data class BarnRow(
 
 @Serializable
 internal data class DailyLogRow(
-    @SerialName("id") override val id: String,
-    @SerialName("barn_id") val barnId: String,
-    @SerialName("epoch_day") val epochDay: Int,
-    @SerialName("analog_temp_min") val analogTempMin: Double,
-    @SerialName("analog_temp_max") val analogTempMax: Double,
-    @SerialName("digital_temp_min") val digitalTempMin: Double,
-    @SerialName("digital_temp_max") val digitalTempMax: Double,
-    @SerialName("relative_humidity_avg") val relativeHumidityAvg: Double,
-    @SerialName("mortality_count") val mortalityCount: Int,
-    @SerialName("feed_kg") val feedKg: Double,
-    @SerialName("water_m3") val waterM3: Double,
-    @SerialName("litter_percentage") val litterPercentage: Int,
-    @SerialName("notes") val notes: String? = null,
-    @SerialName("updated_at") val updatedAt: String? = null,
+    @SerialName("id")
+    override val id: String,
+    @SerialName("barn_id")
+    val barnId: String,
+    @SerialName("epoch_day")
+    val epochDay: Int,
+    @SerialName("analog_temp_min")
+    val analogTempMin: Double,
+    @SerialName("analog_temp_max")
+    val analogTempMax: Double,
+    @SerialName("digital_temp_min")
+    val digitalTempMin: Double,
+    @SerialName("digital_temp_max")
+    val digitalTempMax: Double,
+    @SerialName("relative_humidity_avg")
+    val relativeHumidityAvg: Double,
+    @SerialName("mortality_count")
+    val mortalityCount: Int,
+    @SerialName("feed_kg")
+    val feedKg: Double,
+    @SerialName("water_m3")
+    val waterM3: Double,
+    @SerialName("litter_percentage")
+    val litterPercentage: Int,
+    @SerialName("notes")
+    val notes: String? = null,
+    @SerialName("updated_at")
+    val updatedAt: String? = null,
 ) : RemoteRow {
     fun toLog(): DailyLog = DailyLog(
         barnId, epochDay, analogTempMin, analogTempMax, digitalTempMin, digitalTempMax,

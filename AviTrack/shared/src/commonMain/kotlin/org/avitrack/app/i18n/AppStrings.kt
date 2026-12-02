@@ -160,7 +160,7 @@ data class AppStrings(
     }
 }
 
-val EnglishStrings = AppStrings(
+val ENGLISH_STRINGS = AppStrings(
     barnMode = "Barn Mode",
     officeDashboard = "Office Dashboard",
     language = "Language",
@@ -293,7 +293,7 @@ val EnglishStrings = AppStrings(
     highHumidity = AlertText("High humidity", "Average relative humidity exceeded 75%."),
 )
 
-val SpanishStrings = AppStrings(
+val SPANISH_STRINGS = AppStrings(
     barnMode = "Modo nave",
     officeDashboard = "Panel de oficina",
     language = "Idioma",
@@ -429,4 +429,4 @@ val SpanishStrings = AppStrings(
     highHumidity = AlertText("Humedad alta", "La humedad relativa media superó el 75 %."),
 )
 
-val LocalStrings = compositionLocalOf { EnglishStrings }
+val LocalStrings = compositionLocalOf { ENGLISH_STRINGS }

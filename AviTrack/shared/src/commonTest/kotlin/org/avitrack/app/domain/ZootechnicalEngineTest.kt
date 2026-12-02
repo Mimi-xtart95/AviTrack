@@ -187,19 +187,20 @@ class ZootechnicalEngineTest {
         assertEquals(2, barns.size)
         assertTrue(barns.all { it.comfortTempMax == 28.0 })
         assertEquals(listOf(28, 18), barns.map { demoBarn ->
-            ZootechnicalEngine.flockAgeWeeksAt(demoBarn, logs.filter { it.barnId == demoBarn.id }.maxOf { it.epochDay })
+            val lastDay = logs.filter { log -> log.barnId == demoBarn.id }.maxOf { log -> log.epochDay }
+            ZootechnicalEngine.flockAgeWeeksAt(demoBarn, lastDay)
         })
         val alertsByBarn = barns.map { demoBarn ->
-            val history = logs.filter { it.barnId == demoBarn.id }.sortedBy { it.epochDay }
+            val history = logs.filter { log -> log.barnId == demoBarn.id }.sortedBy { log -> log.epochDay }
             assertTrue(history.zipWithNext().all { (earlier, later) -> earlier.waterM3 < later.waterM3 })
             val intakeAlerts = setOf(
                 AlertType.LOW_FEED_INTAKE, AlertType.HIGH_FEED_INTAKE,
                 AlertType.LOW_WATER_INTAKE, AlertType.HIGH_WATER_INTAKE,
             )
             for (log in history) {
-                assertTrue(ZootechnicalEngine.evaluateAlerts(demoBarn, log, history).none { it.type in intakeAlerts })
+                assertTrue(ZootechnicalEngine.evaluateAlerts(demoBarn, log, history).none { alert -> alert.type in intakeAlerts })
             }
-            ZootechnicalEngine.evaluateAlerts(demoBarn, history.last(), history).map { it.type }
+            ZootechnicalEngine.evaluateAlerts(demoBarn, history.last(), history).map { alert -> alert.type }
         }
         assertTrue(alertsByBarn.first().isEmpty())
         assertEquals(setOf(AlertType.HIGH_TEMPERATURE, AlertType.SUSTAINED_MORTALITY), alertsByBarn.last().toSet())

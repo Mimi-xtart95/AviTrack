@@ -24,17 +24,17 @@ class AviTrackViewModel(private val repository: FarmRepository) {
         StaffMember("elena", "Dr. Elena (Vet & Office)", UserRole.OFFICE_ADMIN, "0000"),
     )
 
-    private val mutableCurrentUser = MutableStateFlow<StaffMember?>(null)
-    private val mutableSelectedBarnId = MutableStateFlow<String?>(null)
-    private val mutableLanguage = MutableStateFlow(AppLanguage.EN)
-    private val mutableIsDarkTheme = MutableStateFlow(false)
-    private val mutableIsOnline = MutableStateFlow(true)
+    private val _currentUser = MutableStateFlow<StaffMember?>(null)
+    private val _selectedBarnId = MutableStateFlow<String?>(null)
+    private val _language = MutableStateFlow(AppLanguage.EN)
+    private val _isDarkTheme = MutableStateFlow(false)
+    private val _isOnline = MutableStateFlow(true)
 
-    val currentUser: StateFlow<StaffMember?> = mutableCurrentUser.asStateFlow()
-    val selectedBarnId: StateFlow<String?> = mutableSelectedBarnId.asStateFlow()
-    val language: StateFlow<AppLanguage> = mutableLanguage.asStateFlow()
-    val isDarkTheme: StateFlow<Boolean> = mutableIsDarkTheme.asStateFlow()
-    val isOnline: StateFlow<Boolean> = mutableIsOnline.asStateFlow()
+    val currentUser: StateFlow<StaffMember?> = _currentUser.asStateFlow()
+    val selectedBarnId: StateFlow<String?> = _selectedBarnId.asStateFlow()
+    val language: StateFlow<AppLanguage> = _language.asStateFlow()
+    val isDarkTheme: StateFlow<Boolean> = _isDarkTheme.asStateFlow()
+    val isOnline: StateFlow<Boolean> = _isOnline.asStateFlow()
     val barns = repository.barns
     val barnBreeds = repository.barnBreeds
     val logs = repository.logs
@@ -43,32 +43,32 @@ class AviTrackViewModel(private val repository: FarmRepository) {
     fun loginWithPin(member: StaffMember, enteredPin: String): Boolean {
         val registered = staffMembers.find { it.id == member.id } ?: return false
         if (enteredPin.length != STAFF_PIN_LENGTH || registered.pin != enteredPin) return false
-        mutableSelectedBarnId.value = null
-        mutableCurrentUser.value = registered
+        _selectedBarnId.value = null
+        _currentUser.value = registered
         return true
     }
 
     fun logout() {
-        mutableCurrentUser.value = null
-        mutableSelectedBarnId.value = null
+        _currentUser.value = null
+        _selectedBarnId.value = null
     }
 
     fun selectBarn(barnId: String?) {
         if (barnId == null || (currentUser.value != null && barns.value.any { it.id == barnId })) {
-            mutableSelectedBarnId.value = barnId
+            _selectedBarnId.value = barnId
         }
     }
 
     fun setLanguage(language: AppLanguage) {
-        mutableLanguage.value = language
+        _language.value = language
     }
 
     fun setDarkTheme(enabled: Boolean) {
-        mutableIsDarkTheme.value = enabled
+        _isDarkTheme.value = enabled
     }
 
     suspend fun setOnline(online: Boolean) {
-        mutableIsOnline.value = online
+        _isOnline.value = online
         if (online && currentUser.value != null) repository.syncPendingLogs()
     }
 
@@ -79,7 +79,9 @@ class AviTrackViewModel(private val repository: FarmRepository) {
             log.analogTempMin > log.analogTempMax || log.digitalTempMin > log.digitalTempMax ||
             log.relativeHumidityAvg !in 0.0..MAX_HUMIDITY_PERCENTAGE ||
             !log.feedKg.isFinite() || log.feedKg < 0.0 || !log.waterM3.isFinite() || log.waterM3 < 0.0
-        ) return false
+        ) {
+            return false
+        }
 
         try {
             repository.addDailyLog(log.copy(syncStatus = SyncStatus.PENDING))

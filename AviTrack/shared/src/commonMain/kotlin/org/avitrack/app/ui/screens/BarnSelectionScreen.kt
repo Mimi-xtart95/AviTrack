@@ -41,10 +41,10 @@ import org.avitrack.app.ui.theme.AviTrackStatusBadge
 import org.avitrack.app.ui.theme.AviTrackTextField
 import org.avitrack.app.ui.theme.LocalAviTrackColors
 
-private val SelectionPadding = 20.dp
-private val SelectionSpacing = 16.dp
-private val SelectionBreakpoint = 768.dp
-private const val WideBarnColumnCount = 3
+private val SELECTION_PADDING = 20.dp
+private val SELECTION_SPACING = 16.dp
+private val SELECTION_BREAKPOINT = 768.dp
+private const val WIDE_BARN_COLUMN_COUNT = 3
 
 @Composable
 fun BarnSelectionScreen(
@@ -69,13 +69,13 @@ fun BarnSelectionScreen(
         }
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val wide = maxWidth >= SelectionBreakpoint
-        val columnCount = if (wide) WideBarnColumnCount else 1
+        val wide = maxWidth >= SELECTION_BREAKPOINT
+        val columnCount = if (wide) WIDE_BARN_COLUMN_COUNT else 1
         val rows = remember(barns, columnCount) { barns.chunked(columnCount) }
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(SelectionPadding),
-            verticalArrangement = Arrangement.spacedBy(SelectionSpacing),
+            contentPadding = PaddingValues(SELECTION_PADDING),
+            verticalArrangement = Arrangement.spacedBy(SELECTION_SPACING),
         ) {
             item {
                 val title: @Composable () -> Unit = {
@@ -96,7 +96,7 @@ fun BarnSelectionScreen(
                         createButton()
                     }
                 } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(SelectionSpacing)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(SELECTION_SPACING)) {
                         title()
                         createButton()
                     }
@@ -104,11 +104,11 @@ fun BarnSelectionScreen(
             }
             items(rows, key = { it.first().id }) { row ->
                 if (wide) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(SelectionSpacing)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(SELECTION_SPACING)) {
                         row.forEach { barn ->
                             key(barn.id) { card(barn, Modifier.weight(1f)) }
                         }
-                        repeat(WideBarnColumnCount - row.size) { Spacer(Modifier.weight(1f)) }
+                        repeat(WIDE_BARN_COLUMN_COUNT - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 } else {
                     card(row.single(), Modifier.fillMaxWidth())
@@ -133,12 +133,12 @@ private fun BarnSelectionCard(
     val strings = LocalStrings.current
     val colors = LocalAviTrackColors.current
     AviTrackCard(modifier) {
-        Column(verticalArrangement = Arrangement.spacedBy(SelectionSpacing)) {
+        Column(verticalArrangement = Arrangement.spacedBy(SELECTION_SPACING)) {
             Text(barn.name, style = MaterialTheme.typography.titleLarge)
             breed?.takeIf { it.isNotBlank() }?.let { Text(it) }
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(SelectionSpacing),
-                verticalArrangement = Arrangement.spacedBy(SelectionSpacing),
+                horizontalArrangement = Arrangement.spacedBy(SELECTION_SPACING),
+                verticalArrangement = Arrangement.spacedBy(SELECTION_SPACING),
             ) {
                 Text("${strings.aliveBirds} · $alive")
                 AviTrackStatusBadge(
@@ -169,7 +169,7 @@ internal fun CreateBarnDialog(
         onDismissRequest = { if (!saving) onDismiss() },
         title = { Text(strings.createBarnTitle) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(SelectionSpacing)) {
+            Column(verticalArrangement = Arrangement.spacedBy(SELECTION_SPACING)) {
                 AviTrackTextField(
                     value = name,
                     onValueChange = {

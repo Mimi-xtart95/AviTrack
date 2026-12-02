@@ -34,7 +34,7 @@ actual object CsvFileSaver {
                     val saved = withContext(Dispatchers.IO) {
                         runCatching {
                             val stream = resolver.openOutputStream(uri) ?: throw IOException("Cannot open CSV output.")
-                            stream.use { it.write(request.content.encodeToByteArray()) }
+                            stream.use { output -> output.write(request.content.encodeToByteArray()) }
                             val name = runCatching {
                                 resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
                                     ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }

@@ -42,7 +42,7 @@ class OfflineFirstFarmRepository(
 
     override suspend fun addBarn(barn: Barn, breed: String) {
         state.update { current ->
-            require(current.barns.none { it.id == barn.id }) { "Duplicate barn ID." }
+            require(current.barns.none { existingBarn -> existingBarn.id == barn.id }) { "Duplicate barn ID." }
             createState(
                 current.barns + barn,
                 current.logs,
@@ -54,9 +54,9 @@ class OfflineFirstFarmRepository(
 
     override suspend fun updateBarn(barn: Barn) {
         state.update { current ->
-            require(current.barns.any { it.id == barn.id }) { "Unknown barn ID." }
+            require(current.barns.any { existingBarn -> existingBarn.id == barn.id }) { "Unknown barn ID." }
             createState(
-                current.barns.map { if (it.id == barn.id) barn else it },
+                current.barns.map { existingBarn -> if (existingBarn.id == barn.id) barn else existingBarn },
                 current.logs,
                 current.barnBreeds,
                 current.pendingBarnIds + barn.id,
@@ -67,16 +67,16 @@ class OfflineFirstFarmRepository(
     override suspend fun addDailyLog(log: DailyLog) {
         val pendingLog = log.copy(syncStatus = SyncStatus.PENDING)
         state.update { current ->
-            require(current.barns.any { it.id == log.barnId }) { "Unknown barn ID." }
+            require(current.barns.any { barn -> barn.id == log.barnId }) { "Unknown barn ID." }
             val previousLog = current.logs.asSequence()
-                .filter { it.barnId == log.barnId && it.epochDay < log.epochDay }
-                .maxByOrNull { it.epochDay }
+                .filter { previous -> previous.barnId == log.barnId && previous.epochDay < log.epochDay }
+                .maxByOrNull { previous -> previous.epochDay }
             val minimumWaterReading = previousLog?.waterM3?.coerceAtLeast(0.0) ?: 0.0
             require(log.waterM3.isFinite() && log.waterM3 >= minimumWaterReading) {
                 "Water meter reading must be finite and cannot decrease."
             }
-            val existingIndex = current.logs.indexOfFirst {
-                it.barnId == log.barnId && it.epochDay == log.epochDay
+            val existingIndex = current.logs.indexOfFirst { existing ->
+                existing.barnId == log.barnId && existing.epochDay == log.epochDay
             }
             val updatedLogs = current.logs.toMutableList()
             if (existingIndex < 0) {
@@ -111,27 +111,27 @@ class OfflineFirstFarmRepository(
             val remoteBarns = client.fetchBarns()
             val remoteLogs = client.fetchLogs().map { it.toLog() }
             state.update { current ->
-                val pendingLogs = current.logs.filter { it.syncStatus == SyncStatus.PENDING }
+                val pendingLogs = current.logs.filter { log -> log.syncStatus == SyncStatus.PENDING }
                 val editedParentIds = current.logs
-                    .filter { it !== demoLogsByDate[it.barnId to it.epochDay] }
-                    .map { it.barnId }.toSet()
-                val remoteIds = remoteBarns.map { it.id }.toSet()
-                val localBarns = current.barns.filter {
-                    it.id !in demoBarnIds || it.id in editedParentIds ||
-                        it.id in current.pendingBarnIds || remoteBarns.isEmpty()
+                    .filter { log -> log !== demoLogsByDate[log.barnId to log.epochDay] }
+                    .map { log -> log.barnId }.toSet()
+                val remoteIds = remoteBarns.map { row -> row.id }.toSet()
+                val localBarns = current.barns.filter { barn ->
+                    barn.id !in demoBarnIds || barn.id in editedParentIds ||
+                        barn.id in current.pendingBarnIds || remoteBarns.isEmpty()
                 }
-                val mergedBarns = localBarns.associateBy { it.id } + remoteBarns
-                    .filterNot { it.id in current.pendingBarnIds }
-                    .associate { it.id to it.toBarn() }
-                val localLogs = current.logs.filter {
-                    it !== demoLogsByDate[it.barnId to it.epochDay] ||
-                        (it.barnId in mergedBarns && (remoteBarns.isEmpty() || it.barnId !in remoteIds))
+                val mergedBarns = localBarns.associateBy { barn -> barn.id } + remoteBarns
+                    .filterNot { row -> row.id in current.pendingBarnIds }
+                    .associate { row -> row.id to row.toBarn() }
+                val localLogs = current.logs.filter { log ->
+                    log !== demoLogsByDate[log.barnId to log.epochDay] ||
+                        (log.barnId in mergedBarns && (remoteBarns.isEmpty() || log.barnId !in remoteIds))
                 }
                 val mergedLogs = (localLogs + remoteLogs + pendingLogs)
-                    .associateBy { it.barnId to it.epochDay }
+                    .associateBy { log -> log.barnId to log.epochDay }
                     .values.toList()
-                val mergedBreeds = current.barnBreeds.filterKeys { it in mergedBarns } + remoteBarns
-                    .filterNot { it.id in current.pendingBarnIds }.associate { it.id to it.breed }
+                val mergedBreeds = current.barnBreeds.filterKeys { barnId -> barnId in mergedBarns } + remoteBarns
+                    .filterNot { row -> row.id in current.pendingBarnIds }.associate { row -> row.id to row.breed }
                 createState(mergedBarns.values.toList(), mergedLogs, mergedBreeds, current.pendingBarnIds)
             }
         }
@@ -155,7 +155,7 @@ class OfflineFirstFarmRepository(
 
     private fun markSynced(uploadedLogs: List<DailyLog>, uploadedBarns: List<Barn>): Int {
         val uploadedByBarnAndDay = uploadedLogs.groupBy { it.barnId }
-            .mapValues { (_, barnLogs) -> barnLogs.associateBy { it.epochDay } }
+            .mapValues { (_, barnLogs) -> barnLogs.associateBy { log -> log.epochDay } }
         while (true) {
             val current = state.value
             var syncedCount = 0
@@ -169,7 +169,9 @@ class OfflineFirstFarmRepository(
                     log
                 }
             }
-            val syncedBarnIds = uploadedBarns.filter { uploaded -> current.barns.any { it === uploaded } }
+            val syncedBarnIds = uploadedBarns.filter { uploaded ->
+                current.barns.any { barn -> barn === uploaded }
+            }
                 .map { it.id }.toSet()
             if (syncedCount == 0 && syncedBarnIds.isEmpty()) return 0
             val updated = createState(
@@ -181,7 +183,9 @@ class OfflineFirstFarmRepository(
 
     private fun createDemoState(): FarmState {
         val (barns, logs) = demoDataset
-        val breeds = barns.mapNotNull { barn -> DemoFarmSeed.breedFor(barn.id)?.let { barn.id to it } }.toMap()
+        val breeds = barns.mapNotNull { barn ->
+            DemoFarmSeed.breedFor(barn.id)?.let { breed -> barn.id to breed }
+        }.toMap()
         return createState(barns, logs, breeds)
     }
 
@@ -195,7 +199,7 @@ class OfflineFirstFarmRepository(
         // Active alerts describe the latest recorded date of each barn.
         val alerts = barns.flatMap { barn ->
             val barnLogs = logsByBarn[barn.id].orEmpty()
-            val latestLog = barnLogs.maxByOrNull { it.epochDay }
+            val latestLog = barnLogs.maxByOrNull { log -> log.epochDay }
             if (latestLog == null) emptyList() else ZootechnicalEngine.evaluateAlerts(barn, latestLog, barnLogs)
         }
         return FarmState(barns, logs, alerts, barnBreeds, pendingBarnIds)

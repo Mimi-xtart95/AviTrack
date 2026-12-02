@@ -178,7 +178,7 @@ object ZootechnicalEngine {
     ): Boolean {
         val previousLogsByDay = previousLogs.associateBy { it.epochDay.toLong() }
         var closingBirdCount = aliveBirds
-        for (daysAgo in 0 until SUSTAINED_MORTALITY_DAYS) {
+        for (daysAgo in 0..<SUSTAINED_MORTALITY_DAYS) {
             val dayLog = if (daysAgo == 0) {
                 log
             } else {

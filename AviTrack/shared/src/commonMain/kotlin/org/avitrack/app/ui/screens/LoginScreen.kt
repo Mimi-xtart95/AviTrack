@@ -40,11 +40,11 @@ import org.avitrack.app.ui.state.UserRole
 import org.avitrack.app.ui.theme.AviTrackPrimaryButton
 import org.avitrack.app.ui.theme.AviTrackSecondaryButton
 
-private val LoginWidth = 460.dp
-private val LoginPadding = 24.dp
-private val LoginSpacing = 12.dp
+private val LOGIN_WIDTH = 460.dp
+private val LOGIN_PADDING = 24.dp
+private val LOGIN_SPACING = 12.dp
 private val ProfileCorner = RoundedCornerShape(16.dp)
-private val ProfileBorder = 1.dp
+private val PROFILE_BORDER = 1.dp
 
 @Composable
 fun LoginScreen(
@@ -60,10 +60,10 @@ fun LoginScreen(
     var pin by remember { mutableStateOf("") }
     var invalidPin by remember { mutableStateOf(false) }
 
-    Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LoginPadding)) {
+    Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LOGIN_PADDING)) {
         Column(
-            modifier = Modifier.align(Alignment.TopCenter).widthIn(max = LoginWidth).fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(LoginSpacing),
+            modifier = Modifier.align(Alignment.TopCenter).widthIn(max = LOGIN_WIDTH).fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(LOGIN_SPACING),
         ) {
             Text("AviTrack", style = MaterialTheme.typography.headlineLarge)
             Text(strings.selectProfile, style = MaterialTheme.typography.titleLarge)
@@ -84,11 +84,11 @@ fun LoginScreen(
                     shape = ProfileCorner,
                     color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
                     border = BorderStroke(
-                        ProfileBorder,
+                        PROFILE_BORDER,
                         if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
                     ),
                 ) {
-                    Column(Modifier.padding(LoginSpacing)) {
+                    Column(Modifier.padding(LOGIN_SPACING)) {
                         Text(role, style = MaterialTheme.typography.titleMedium)
                         Text(member.name.substringBefore(" ("), style = MaterialTheme.typography.bodyLarge)
                         Text("${strings.demoPin} · ${member.pin}", style = MaterialTheme.typography.bodySmall)
@@ -125,7 +125,7 @@ fun LoginScreen(
                 modifier = Modifier.fillMaxWidth(),
                 enabled = selectedMember != null && pin.length == STAFF_PIN_LENGTH,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(LoginSpacing)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(LOGIN_SPACING)) {
                 AppLanguage.entries.forEach { option ->
                     FilterChip(
                         selected = language == option,
@@ -134,7 +134,7 @@ fun LoginScreen(
                     )
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(LoginSpacing)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(LOGIN_SPACING)) {
                 FilterChip(selected = !darkTheme, onClick = { onThemeChange(false) }, label = { Text(strings.dayMode) })
                 FilterChip(selected = darkTheme, onClick = { onThemeChange(true) }, label = { Text(strings.nightMode) })
             }
