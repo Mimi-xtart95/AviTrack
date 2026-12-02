@@ -153,8 +153,6 @@ data class AppStrings(
 }
 
 val EnglishStrings = AppStrings(
-val ENGLISH_STRINGS = AppStrings(
-    barnMode = "Barn Mode",
     officeDashboard = "Office Dashboard",
     language = "Language",
     barn = "Barn",
@@ -281,8 +279,7 @@ val ENGLISH_STRINGS = AppStrings(
     highWaterIntake = AlertText("High water intake", "Daily water intake exceeded the range for this flock age."),
 )
 
-val SPANISH_STRINGS = AppStrings(
-    barnMode = "Modo nave",
+val SpanishStrings = AppStrings(
     officeDashboard = "Panel de oficina",
     language = "Idioma",
     barn = "Nave",
@@ -427,4 +424,4 @@ val SPANISH_STRINGS = AppStrings(
     ),
 )
 
-val LocalStrings = compositionLocalOf { ENGLISH_STRINGS }
+val LocalStrings = compositionLocalOf { EnglishStrings }
