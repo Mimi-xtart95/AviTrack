@@ -69,13 +69,13 @@ private const val WATER_PREVIEW_ROUNDING_TOLERANCE = 1e-6
 private const val DISPLAY_SCALE = 10.0
 private const val ALERT_DISPLAY_SCALE = 1_000.0
 private const val MORTALITY_DISPLAY_SCALE = 1_000_000.0
-private val FormSpacing = 12.dp
-private val FormPadding = 20.dp
-private val FormMaxWidth = 800.dp
-private val TwoFieldColumnsWidth = 540.dp
+private val FORM_SPACING = 12.dp
+private val FORM_PADDING = 20.dp
+private val FORM_MAX_WIDTH = 800.dp
+private val TWO_FIELD_COLUMNS_WIDTH = 540.dp
 private val WarningDialogShape = RoundedCornerShape(16.dp)
-private val WarningBorderWidth = 1.dp
-private val WarningContentMaxHeight = 360.dp
+private val WARNING_BORDER_WIDTH = 1.dp
+private val WARNING_CONTENT_MAX_HEIGHT = 360.dp
 
 private enum class Reading {
     ANALOG_MIN, ANALOG_MAX, DIGITAL_MIN, DIGITAL_MAX, HUMIDITY, MORTALITY, FEED, WATER,
@@ -138,8 +138,8 @@ fun BarnModeScreen(
     }
 
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(FormPadding),
-        verticalArrangement = Arrangement.spacedBy(FormSpacing),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(FORM_PADDING),
+        verticalArrangement = Arrangement.spacedBy(FORM_SPACING),
     ) {
         AviTrackSecondaryButton(strings.backToBarns, onClick = onBack, enabled = !saving)
         Text(strings.dailyReport, style = MaterialTheme.typography.headlineMedium)
@@ -160,10 +160,7 @@ fun BarnModeScreen(
                 },
             )
         }
-        Column(
-            modifier = Modifier.widthIn(max = FormMaxWidth).fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(FormSpacing),
-        ) {
+        Column(Modifier.widthIn(max = FORM_MAX_WIDTH).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(FORM_SPACING)) {
             ReadingCard(
                 title = strings.environment,
                 fields = listOf(
@@ -194,15 +191,14 @@ fun BarnModeScreen(
             ) { field ->
                 when (field) {
                     Reading.FEED -> {
-                        val target = targets.targetFeedGramsPerBird.toInt().toString()
-                        val hint = strings.feedIntakeTarget.replace("{target}", target)
-                        IntakeEstimate(intakePreview?.feedGramsPerBird, strings.gramsPerBirdUnit, hint) {
-                            outsideIntakeRange(it, targets.minFeedGramsPerBird, targets.maxFeedGramsPerBird)
+                        val hint = strings.feedIntakeTarget.replace("{target}", targets.targetFeedGramsPerBird.toInt().toString())
+                        IntakeEstimate(intakePreview?.feedGramsPerBird, strings.gramsPerBirdUnit, hint) { intake ->
+                            outsideIntakeRange(intake, targets.minFeedGramsPerBird, targets.maxFeedGramsPerBird)
                         }
                     }
                     Reading.WATER -> {
-                        previousWaterReading?.let {
-                            val reading = formatWaterMeterReading(it, strings.decimalSeparator)
+                        previousWaterReading?.let { previousReading ->
+                            val reading = formatWaterMeterReading(previousReading, strings.decimalSeparator)
                             val readingWithUnit = "$reading ${strings.cubicMetersUnit}"
                             val message = if (waterReadingDecreased) {
                                 strings.waterReadingBelowPrevious
@@ -228,9 +224,9 @@ fun BarnModeScreen(
                                     formatReading(targets.maxWaterCm3PerBird, strings.decimalSeparator),
                             ),
                             showZero = true,
-                        ) {
-                            it < targets.minWaterCm3PerBird - WATER_PREVIEW_ROUNDING_TOLERANCE ||
-                                it > targets.maxWaterCm3PerBird + WATER_PREVIEW_ROUNDING_TOLERANCE
+                        ) { intake ->
+                            intake < targets.minWaterCm3PerBird - WATER_PREVIEW_ROUNDING_TOLERANCE ||
+                                intake > targets.maxWaterCm3PerBird + WATER_PREVIEW_ROUNDING_TOLERANCE
                         }
                     }
                     else -> Unit
@@ -238,7 +234,7 @@ fun BarnModeScreen(
             }
             AviTrackCard(Modifier.fillMaxWidth()) {
                 Text(strings.litterPercentage, style = MaterialTheme.typography.titleMedium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(FormSpacing)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(FORM_SPACING)) {
                     for (percentage in 0..MAX_LITTER_PERCENTAGE step LITTER_PERCENTAGE_STEP) {
                         FilterChip(
                             selected = litter == percentage,
@@ -301,8 +297,8 @@ fun BarnModeScreen(
     }
     postSaveAlerts?.let { EarlyWarningDialog(barn, it, onDismiss = { postSaveAlerts = null }) }
     confirmedReport?.let { report ->
-        val savedLog = (readSavedLogs?.invoke() ?: logs).find {
-            it.barnId == report.barnId && it.epochDay == report.epochDay
+        val savedLog = (readSavedLogs?.invoke() ?: logs).find { log ->
+            log.barnId == report.barnId && log.epochDay == report.epochDay
         }
         ReportSubmittedDialog(barn, savedLog ?: report, onDismiss = { confirmedReport = null })
     }
@@ -313,7 +309,7 @@ fun BarnModeScreen(
             onDismissRequest = { showDatePicker = false },
             title = { Text(strings.date) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(FormSpacing)) {
+                Column(verticalArrangement = Arrangement.spacedBy(FORM_SPACING)) {
                     AviTrackTextField(
                         value = dateInput,
                         onValueChange = {
@@ -355,18 +351,18 @@ private fun ReadingCard(
 ) {
     AviTrackCard(Modifier.fillMaxWidth()) {
         Text(title, style = MaterialTheme.typography.titleMedium)
-        BoxWithConstraints(Modifier.fillMaxWidth().padding(top = FormSpacing)) {
-            val fieldWidth = if (maxWidth >= TwoFieldColumnsWidth) (maxWidth - FormSpacing) / 2 else maxWidth
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(top = FORM_SPACING)) {
+            val fieldWidth = if (maxWidth >= TWO_FIELD_COLUMNS_WIDTH) (maxWidth - FORM_SPACING) / 2 else maxWidth
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(FormSpacing),
-                verticalArrangement = Arrangement.spacedBy(FormSpacing),
+                horizontalArrangement = Arrangement.spacedBy(FORM_SPACING),
+                verticalArrangement = Arrangement.spacedBy(FORM_SPACING),
             ) {
                 fields.forEach { (field, label) ->
                     val type = if (field == Reading.MORTALITY) KeyboardType.Number else KeyboardType.Decimal
                     Column(Modifier.width(fieldWidth)) {
                         AviTrackTextField(
                             value = values[field].orEmpty(),
-                            onValueChange = { onChange(field, it) },
+                            onValueChange = { input -> onChange(field, input) },
                             label = label,
                             modifier = Modifier.fillMaxWidth(),
                             enabled = enabled,
@@ -416,7 +412,7 @@ private fun ReportSubmittedDialog(barn: Barn, log: DailyLog, onDismiss: () -> Un
         icon = { Icon(ConfirmationCheckIcon, contentDescription = null, tint = colors.dsmTechBlue) },
         title = { Text(strings.reportSavedTitle) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(FormSpacing)) {
+            Column(verticalArrangement = Arrangement.spacedBy(FORM_SPACING)) {
                 Text("${strings.barn}: ${barn.name}")
                 Text("${strings.date}: ${formatEpochDay(log.epochDay)}")
                 Text(
@@ -481,14 +477,14 @@ private fun EarlyWarningDialog(barn: Barn, result: PostSaveAlerts, onDismiss: ()
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.border(WarningBorderWidth, borderColor, WarningDialogShape),
+        modifier = Modifier.border(WARNING_BORDER_WIDTH, borderColor, WarningDialogShape),
         shape = WarningDialogShape,
         icon = { Icon(EarlyWarningIcon, contentDescription = null, tint = borderColor) },
         title = { Text(strings.earlyWarningDetected) },
         text = {
             Column(
-                modifier = Modifier.heightIn(max = WarningContentMaxHeight).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(FormSpacing),
+                modifier = Modifier.heightIn(max = WARNING_CONTENT_MAX_HEIGHT).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(FORM_SPACING),
             ) {
                 Text(strings.verifyBarnConditions)
                 Text(

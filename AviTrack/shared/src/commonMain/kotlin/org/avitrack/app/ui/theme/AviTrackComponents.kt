@@ -38,17 +38,18 @@ import androidx.compose.ui.unit.dp
 
 private val ControlShape = RoundedCornerShape(12.dp)
 private val CardShape = RoundedCornerShape(16.dp)
-private val BorderWidth = 1.dp
-private val ButtonShadow = 2.dp
-private val CardShadow = 2.dp
-private val HoveredCardShadow = 5.dp
-private val CardPadding = 16.dp
-private val BadgeHorizontalPadding = 10.dp
-private val BadgeVerticalPadding = 4.dp
-private val BadgeDotSize = 8.dp
-private val BadgeItemSpacing = 6.dp
-private val ButtonIconSize = 18.dp
-private val ButtonItemSpacing = 8.dp
+private val BORDER_WIDTH = 1.dp
+private val BUTTON_SHADOW = 2.dp
+private val CARD_SHADOW = 2.dp
+private val HOVERED_CARD_SHADOW = 5.dp
+private val CARD_PADDING = 16.dp
+private val BADGE_HORIZONTAL_PADDING = 10.dp
+private val BADGE_VERTICAL_PADDING = 4.dp
+private val BADGE_DOT_SIZE = 8.dp
+private val BADGE_ITEM_SPACING = 6.dp
+private val BUTTON_ICON_SIZE = 18.dp
+private val BUTTON_ITEM_SPACING = 8.dp
+private val DANGER_HOVER = Color(0xFFB91C1C)
 private const val SECONDARY_BORDER_ALPHA = 0.3f
 private const val BADGE_BACKGROUND_ALPHA = 0.2f
 private const val BADGE_BORDER_ALPHA = 0.4f
@@ -95,7 +96,29 @@ fun AviTrackSecondaryButton(
         hoveredColor = colors.mahoganyPrimary,
         textColor = colors.eggshellCanvas,
         fontWeight = FontWeight.Medium,
-        border = BorderStroke(BorderWidth, colors.ochreAccent.copy(alpha = SECONDARY_BORDER_ALPHA)),
+        border = BorderStroke(BORDER_WIDTH, colors.ochreAccent.copy(alpha = SECONDARY_BORDER_ALPHA)),
+    )
+}
+
+@Composable
+fun AviTrackDangerButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    icon: ImageVector? = null,
+) {
+    AviTrackButton(
+        text = text,
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        icon = icon,
+        backgroundColor = LocalAviTrackColors.current.combCrimson,
+        hoveredColor = DANGER_HOVER,
+        textColor = Color.White,
+        fontWeight = FontWeight.Bold,
+        hasShadow = true,
     )
 }
 
@@ -107,7 +130,7 @@ fun AviTrackCard(
     val interactionSource = remember { MutableInteractionSource() }
     val hovered by interactionSource.collectIsHoveredAsState()
     val shadowElevation by animateDpAsState(
-        targetValue = if (hovered) HoveredCardShadow else CardShadow,
+        targetValue = if (hovered) HOVERED_CARD_SHADOW else CARD_SHADOW,
         label = "AviTrack card shadow",
     )
     val scheme = MaterialTheme.colorScheme
@@ -118,9 +141,9 @@ fun AviTrackCard(
         shape = CardShape,
         color = scheme.surface,
         contentColor = scheme.onSurface,
-        border = BorderStroke(BorderWidth, scheme.outlineVariant),
+        border = BorderStroke(BORDER_WIDTH, scheme.outlineVariant),
     ) {
-        Column(modifier = Modifier.padding(CardPadding), content = content)
+        Column(modifier = Modifier.padding(CARD_PADDING), content = content)
     }
 }
 
@@ -135,17 +158,17 @@ fun AviTrackStatusBadge(
         shape = CircleShape,
         color = color.copy(alpha = BADGE_BACKGROUND_ALPHA),
         contentColor = MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(BorderWidth, color.copy(alpha = BADGE_BORDER_ALPHA)),
+        border = BorderStroke(BORDER_WIDTH, color.copy(alpha = BADGE_BORDER_ALPHA)),
     ) {
         Row(
             modifier = Modifier.padding(
-                horizontal = BadgeHorizontalPadding,
-                vertical = BadgeVerticalPadding,
+                horizontal = BADGE_HORIZONTAL_PADDING,
+                vertical = BADGE_VERTICAL_PADDING,
             ),
-            horizontalArrangement = Arrangement.spacedBy(BadgeItemSpacing),
+            horizontalArrangement = Arrangement.spacedBy(BADGE_ITEM_SPACING),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(BadgeDotSize).background(color, CircleShape))
+            Box(Modifier.size(BADGE_DOT_SIZE).background(color, CircleShape))
             Text(
                 text = text,
                 style = MaterialTheme.typography.labelMedium,
@@ -217,10 +240,10 @@ private fun AviTrackButton(
         ),
         elevation = if (hasShadow) {
             ButtonDefaults.buttonElevation(
-                defaultElevation = ButtonShadow,
-                pressedElevation = ButtonShadow,
-                focusedElevation = ButtonShadow,
-                hoveredElevation = ButtonShadow,
+                defaultElevation = BUTTON_SHADOW,
+                pressedElevation = BUTTON_SHADOW,
+                focusedElevation = BUTTON_SHADOW,
+                hoveredElevation = BUTTON_SHADOW,
             )
         } else {
             null
@@ -232,12 +255,12 @@ private fun AviTrackButton(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                modifier = Modifier.size(ButtonIconSize),
+                modifier = Modifier.size(BUTTON_ICON_SIZE),
             )
         }
         Text(
             text = text,
-            modifier = if (icon != null) Modifier.padding(start = ButtonItemSpacing) else Modifier,
+            modifier = if (icon != null) Modifier.padding(start = BUTTON_ITEM_SPACING) else Modifier,
             fontWeight = fontWeight,
         )
     }

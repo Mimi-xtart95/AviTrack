@@ -26,11 +26,11 @@ data class AviTrackColors(
     val eggshellCanvas: Color = Color(0xFFFAF6F0),
 )
 
-private val AviTrackPalette = AviTrackColors()
+private val AVI_TRACK_PALETTE = AviTrackColors()
 
-val LocalAviTrackColors = staticCompositionLocalOf { AviTrackPalette }
+val LocalAviTrackColors = staticCompositionLocalOf { AVI_TRACK_PALETTE }
 
-private val DayColorScheme = with(AviTrackPalette) {
+private val DayColorScheme = with(AVI_TRACK_PALETTE) {
     lightColorScheme(
         primary = yolkPrimary,
         onPrimary = mahoganyPrimary,
@@ -71,7 +71,7 @@ private val DayColorScheme = with(AviTrackPalette) {
     )
 }
 
-private val NightColorScheme = with(AviTrackPalette) {
+private val NightColorScheme = with(AVI_TRACK_PALETTE) {
     darkColorScheme(
         primary = yolkPrimary,
         onPrimary = mahoganyPrimary,
@@ -114,7 +114,7 @@ private val NightColorScheme = with(AviTrackPalette) {
 
 @Composable
 fun AviTrackTheme(darkTheme: Boolean = false, content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalAviTrackColors provides AviTrackPalette) {
+    CompositionLocalProvider(LocalAviTrackColors provides AVI_TRACK_PALETTE) {
         MaterialTheme(
             colorScheme = if (darkTheme) NightColorScheme else DayColorScheme,
             content = content,

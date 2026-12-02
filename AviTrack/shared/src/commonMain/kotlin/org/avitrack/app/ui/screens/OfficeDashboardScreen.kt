@@ -65,16 +65,16 @@ private const val RECENT_LOG_COUNT = 7
 private const val DECIMAL_SCALE = 10.0
 private const val MISSING_VALUE = "—"
 private val DASHBOARD_BREAKPOINT = 860.dp
-private val SidebarWidth = 230.dp
-private val DashboardPadding = 20.dp
-private val DashboardSpacing = 12.dp
-private val BarnSettingsMaxHeight = 360.dp
-private val KpiSpacing = 16.dp
+private val SIDEBAR_WIDTH = 230.dp
+private val DASHBOARD_PADDING = 20.dp
+private val DASHBOARD_SPACING = 12.dp
+private val BARN_SETTINGS_MAX_HEIGHT = 360.dp
+private val KPI_SPACING = 16.dp
 private const val WIDE_KPI_COLUMNS = 4
 private const val COMPACT_KPI_COLUMNS = 2
-private val ChartHeight = 112.dp
-private val ChartStroke = 2.dp
-private val ChartPointRadius = 3.dp
+private val CHART_HEIGHT = 112.dp
+private val CHART_STROKE = 2.dp
+private val CHART_POINT_RADIUS = 3.dp
 private val UnsafeFileNameCharacters = Regex("[^a-zA-Z0-9_-]+")
 private const val MAX_FILE_NAME_BARN_LENGTH = 80
 
@@ -100,13 +100,13 @@ fun OfficeDashboardScreen(
         if (maxWidth >= DASHBOARD_BREAKPOINT) {
             Row(Modifier.fillMaxSize()) {
                 Surface(
-                    modifier = Modifier.width(SidebarWidth).fillMaxHeight(),
+                    modifier = Modifier.width(SIDEBAR_WIDTH).fillMaxHeight(),
                     color = colors.mahoganyPrimary,
                     contentColor = colors.eggshellCanvas,
                 ) {
                     Column(
-                        modifier = Modifier.verticalScroll(rememberScrollState()).padding(DashboardPadding),
-                        verticalArrangement = Arrangement.spacedBy(DashboardSpacing),
+                        modifier = Modifier.verticalScroll(rememberScrollState()).padding(DASHBOARD_PADDING),
+                        verticalArrangement = Arrangement.spacedBy(DASHBOARD_SPACING),
                     ) {
                         Text(strings.officeDashboard, style = MaterialTheme.typography.titleLarge)
                         DashboardNavigation(onBack, openCreateBarn, vertical = true)
@@ -151,9 +151,9 @@ private fun DashboardNavigation(onBack: () -> Unit, onNewBarn: () -> Unit, verti
         AviTrackPrimaryButton(strings.newBarn, onClick = onNewBarn)
     }
     if (vertical) {
-        Column(verticalArrangement = Arrangement.spacedBy(DashboardSpacing)) { actions() }
+        Column(verticalArrangement = Arrangement.spacedBy(DASHBOARD_SPACING)) { actions() }
     } else {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(DashboardSpacing)) { actions() }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(DASHBOARD_SPACING)) { actions() }
     }
 }
 
@@ -196,8 +196,8 @@ private fun DashboardContent(
     }
 
     Column(
-        modifier = modifier.fillMaxHeight().verticalScroll(rememberScrollState()).padding(DashboardPadding),
-        verticalArrangement = Arrangement.spacedBy(DashboardSpacing),
+        modifier = modifier.fillMaxHeight().verticalScroll(rememberScrollState()).padding(DASHBOARD_PADDING),
+        verticalArrangement = Arrangement.spacedBy(DASHBOARD_SPACING),
     ) {
         navigation?.let {
             it()
@@ -246,7 +246,7 @@ private fun DashboardContent(
         kpis.chunked(kpiColumns).forEach { row ->
             Row(
                 Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-                horizontalArrangement = Arrangement.spacedBy(KpiSpacing),
+                horizontalArrangement = Arrangement.spacedBy(KPI_SPACING),
             ) {
                 row.forEach { kpi ->
                     DashboardKpi(kpi, Modifier.weight(1f).fillMaxHeight())
@@ -271,11 +271,7 @@ private fun BarnConfigurationDialog(
     val today = currentEpochDay()
     var placementDate by remember(barn.id) {
         mutableStateOf(
-            if (barn.placementEpochDay == Barn.UNKNOWN_PLACEMENT_EPOCH_DAY) {
-                ""
-            } else {
-                formatEpochDay(barn.placementEpochDay)
-            },
+            if (barn.placementEpochDay == Barn.UNKNOWN_PLACEMENT_EPOCH_DAY) "" else formatEpochDay(barn.placementEpochDay),
         )
     }
     var age by remember(barn.id) { mutableStateOf(barn.placementAgeWeeks.toString()) }
@@ -298,8 +294,8 @@ private fun BarnConfigurationDialog(
         title = { Text(strings.barnSettings) },
         text = {
             Column(
-                modifier = Modifier.heightIn(max = BarnSettingsMaxHeight).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(DashboardSpacing),
+                modifier = Modifier.heightIn(max = BARN_SETTINGS_MAX_HEIGHT).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(DASHBOARD_SPACING),
             ) {
                 Text(barn.name, style = MaterialTheme.typography.titleSmall)
                 AviTrackTextField(
@@ -389,7 +385,7 @@ private fun CsvExportDialog(result: CsvExportResult, onDismiss: () -> Unit) {
                     CsvExportLocation.BrowserDownloads -> strings.csvBrowserDownloadLocation
                     CsvExportLocation.SelectedDocument -> strings.csvSelectedLocation
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(DashboardSpacing)) {
+                Column(verticalArrangement = Arrangement.spacedBy(DASHBOARD_SPACING)) {
                     Text("${strings.csvFileNameLabel}: ${result.fileName}")
                     Text("${strings.csvLocationLabel}: $location")
                 }
@@ -415,13 +411,13 @@ private fun DashboardAlerts(alerts: List<EarlyAlert>) {
     val strings = LocalStrings.current
     val colors = LocalAviTrackColors.current
     AviTrackCard(Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(DashboardSpacing)) {
+        Column(verticalArrangement = Arrangement.spacedBy(DASHBOARD_SPACING)) {
             Text(strings.earlyWarnings, style = MaterialTheme.typography.titleLarge)
             if (alerts.isEmpty()) Text(strings.noActiveAlerts)
             alerts.forEach { alert ->
                 val copy = strings.alertText(alert.type)
                 val critical = alert.severity == AlertSeverity.CRITICAL
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(DashboardSpacing)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(DASHBOARD_SPACING)) {
                     Text(copy.title, style = MaterialTheme.typography.titleMedium)
                     AviTrackStatusBadge(
                         text = if (critical) strings.critical else strings.warning,
@@ -439,7 +435,7 @@ private fun DashboardTrends(records: List<DashboardRecord>) {
     val strings = LocalStrings.current
     val colors = LocalAviTrackColors.current
     AviTrackCard(Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(DashboardSpacing)) {
+        Column(verticalArrangement = Arrangement.spacedBy(DASHBOARD_SPACING)) {
             Text(strings.lastFourteenDays, style = MaterialTheme.typography.titleLarge)
             if (records.isEmpty()) {
                 Text(strings.noRecords)
@@ -482,8 +478,8 @@ private fun TrendChart(title: String, values: List<Double?>, unit: String, color
     }
     Text("${displayNumber(low)}–${displayNumber(high)} $unit", style = MaterialTheme.typography.bodySmall)
     val gridColor = MaterialTheme.colorScheme.outlineVariant
-    Canvas(Modifier.fillMaxWidth().height(ChartHeight)) {
-        val inset = ChartPointRadius.toPx()
+    Canvas(Modifier.fillMaxWidth().height(CHART_HEIGHT)) {
+        val inset = CHART_POINT_RADIUS.toPx()
         val plotWidth = (size.width - inset * 2).coerceAtLeast(0f)
         val plotHeight = (size.height - inset * 2).coerceAtLeast(0f)
         drawLine(gridColor, Offset(inset, inset), Offset(inset + plotWidth, inset))
@@ -502,7 +498,7 @@ private fun TrendChart(title: String, values: List<Double?>, unit: String, color
                     x = inset + plotWidth * index / (CHART_DAYS - 1),
                     y = inset + plotHeight * (1f - normalized),
                 )
-                previous?.let { drawLine(color, it, point, strokeWidth = ChartStroke.toPx()) }
+                previous?.let { previousPoint -> drawLine(color, previousPoint, point, strokeWidth = CHART_STROKE.toPx()) }
                 drawCircle(color, radius = inset, center = point)
                 previous = point
             }
@@ -514,21 +510,18 @@ private fun TrendChart(title: String, values: List<Double?>, unit: String, color
 private fun DashboardHistory(records: List<DashboardRecord>) {
     val strings = LocalStrings.current
     AviTrackCard(Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(DashboardSpacing)) {
+        Column(verticalArrangement = Arrangement.spacedBy(DASHBOARD_SPACING)) {
             Text(strings.recentRecords, style = MaterialTheme.typography.titleLarge)
             if (records.isEmpty()) Text(strings.noRecords)
             records.forEachIndexed { index, record ->
                 if (index > 0) HorizontalDivider()
                 val log = record.log
                 Text(formatEpochDay(log.epochDay), style = MaterialTheme.typography.titleMedium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(DashboardSpacing)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(DASHBOARD_SPACING)) {
                     Text("${strings.maximumTemperature} · ${withUnit(record.maxTemperature, strings.celsiusUnit)}")
                     Text(
                         "${strings.waterPerBird} · " +
-                            withUnit(
-                                record.metrics.waterCubicCentimetersPerBird,
-                                strings.cubicCentimetersPerBirdPerDayUnit,
-                            ),
+                            withUnit(record.metrics.waterCubicCentimetersPerBird, strings.cubicCentimetersPerBirdPerDayUnit),
                     )
                     Text("${strings.mortalityCount} · ${log.mortalityCount}")
                     val meterReading = if (log.waterM3.isFinite()) {

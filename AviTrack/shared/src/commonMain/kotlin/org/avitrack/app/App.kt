@@ -55,7 +55,7 @@ import org.avitrack.app.ui.theme.AviTrackSecondaryButton
 import org.avitrack.app.ui.theme.AviTrackTheme
 import org.avitrack.app.ui.theme.LocalAviTrackColors
 
-private val HEADER_BREAKPOINT = 768.dp
+private val HeaderBreakpoint = 768.dp
 private val HeaderPadding = 16.dp
 private val HeaderSpacing = 8.dp
 private val WideHeaderSpacing = 12.dp
@@ -121,8 +121,7 @@ fun App() {
                             onOnlineChange = { online -> scope.launch { viewModel.setOnline(online) } },
                             onThemeToggle = { viewModel.setDarkTheme(!isDarkTheme) },
                             onLanguageToggle = {
-                                val nextLanguage = if (language == AppLanguage.EN) AppLanguage.ES else AppLanguage.EN
-                                viewModel.setLanguage(nextLanguage)
+                                viewModel.setLanguage(if (language == AppLanguage.EN) AppLanguage.ES else AppLanguage.EN)
                             },
                             onLogout = viewModel::logout,
                         )
@@ -195,10 +194,7 @@ private fun AviTrackHeader(
         }
     }
     val networkControl: @Composable () -> Unit = {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(HeaderSpacing),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(HeaderSpacing), verticalAlignment = Alignment.CenterVertically) {
             Text(networkStatus, style = MaterialTheme.typography.bodyMedium)
             Switch(
                 checked = online,
@@ -211,7 +207,7 @@ private fun AviTrackHeader(
     Surface(color = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val headerModifier = Modifier.fillMaxWidth().padding(horizontal = HeaderPadding)
-            if (maxWidth >= HEADER_BREAKPOINT) {
+            if (maxWidth >= HeaderBreakpoint) {
                 Row(
                     headerModifier.padding(vertical = HeaderSpacing),
                     verticalAlignment = Alignment.CenterVertically,

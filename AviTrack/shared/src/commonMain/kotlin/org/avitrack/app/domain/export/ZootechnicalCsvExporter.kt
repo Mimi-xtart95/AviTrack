@@ -36,7 +36,11 @@ object ZootechnicalCsvExporter {
         val first = value.trimStart().firstOrNull()
         val spreadsheetText = if (first in listOf('=', '+', '-', '@') ||
             value.startsWith('\t') || value.startsWith('\r') || value.startsWith('\n')
-        ) "'$value" else value
+        ) {
+            "'$value"
+        } else {
+            value
+        }
         return if (spreadsheetText.any { it == ',' || it == '"' || it == '\r' || it == '\n' }) {
             "\"${spreadsheetText.replace("\"", "\"\"")}\""
         } else {
