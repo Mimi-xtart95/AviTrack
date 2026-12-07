@@ -68,8 +68,15 @@ class AviTrackViewModel(private val repository: FarmRepository) {
     }
 
     suspend fun setOnline(online: Boolean) {
+        if (isOnline.value == online) return
         mutableIsOnline.value = online
-        if (online && currentUser.value != null) repository.syncPendingLogs()
+        if (online) syncAndRefresh()
+    }
+
+    suspend fun syncAndRefresh() {
+        if (!isOnline.value) return
+        repository.syncPendingLogs()
+        if (isOnline.value) repository.refreshFromRemote()
     }
 
     suspend fun submitDailyLog(log: DailyLog): Boolean {
@@ -95,12 +102,13 @@ class AviTrackViewModel(private val repository: FarmRepository) {
         if (currentUser.value?.role != UserRole.OFFICE_ADMIN) return false
         if (name.isBlank() || breed.isBlank() || initialBirdCount <= 0) return false
 
-        return try {
+        try {
             repository.addBarn(Barn(Uuid.random().toString(), name.trim(), initialBirdCount), breed.trim())
-            true
         } catch (_: IllegalArgumentException) {
-            false
+            return false
         }
+        if (isOnline.value) repository.syncPendingLogs()
+        return true
     }
 
     suspend fun updateBarn(barn: Barn): Boolean {

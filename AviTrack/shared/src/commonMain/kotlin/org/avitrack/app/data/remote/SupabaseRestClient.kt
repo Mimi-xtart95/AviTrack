@@ -1,7 +1,9 @@
 package org.avitrack.app.data.remote
 
 import io.ktor.client.HttpClient
+import io.ktor.client.HttpClientConfig
 import io.ktor.client.call.body
+import io.ktor.client.engine.HttpClientEngineFactory
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.HttpRequestBuilder
@@ -29,35 +31,46 @@ import org.avitrack.app.domain.model.SyncStatus
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Clock
 
+private const val ID_COLUMN = "id"
 private const val BARNS = "barns"
 private const val DAILY_LOGS = "daily_logs"
+private const val DAILY_LOG_CONFLICT_COLUMNS = "barn_id,epoch_day"
 private const val PAGE_SIZE = 500
 private const val REQUEST_TIMEOUT_MILLIS = 10_000L
+private val projectUrlPattern = Regex("https?://[^\\s/@?#]+")
 
 internal class SupabaseRestClient(
     url: String = SupabaseConfig.SUPABASE_URL,
     anonKey: String = SupabaseConfig.SUPABASE_ANON_KEY,
+    engineFactory: HttpClientEngineFactory<*>? = null,
 ) {
-    private val endpoint = url.trim().trimEnd('/') + "/rest/v1"
+    private val projectUrl = url.trim().trimEnd('/').removeSuffix("/rest/v1")
     private val key = anonKey.trim()
-    private val client = HttpClient {
-        expectSuccess = false
-        followRedirects = false
-        install(HttpTimeout) { requestTimeoutMillis = REQUEST_TIMEOUT_MILLIS }
-        install(ContentNegotiation) {
-            json(Json { ignoreUnknownKeys = true })
-        }
-    }
+    private val client = engineFactory?.let { HttpClient(it, ::configureClient) } ?: HttpClient(::configureClient)
 
     suspend fun fetchBarns(): List<BarnRow> = fetchRows(BARNS)
 
     suspend fun fetchLogs(): List<DailyLogRow> = fetchRows(DAILY_LOGS)
 
-    suspend fun upsertBarns(rows: List<BarnRow>) = upsert(BARNS, rows)
+    suspend fun insertMissingBarns(rows: List<BarnRow>) {
+        for (batch in rows.chunked(PAGE_SIZE)) {
+            request("POST", BARNS) { url ->
+                client.post(url) {
+                    supabaseHeaders()
+                    header("Prefer", "resolution=ignore-duplicates,return=minimal")
+                    parameter("on_conflict", ID_COLUMN)
+                    contentType(ContentType.Application.Json)
+                    setBody(batch)
+                }.requireSuccess()
+            }
+        }
+    }
+
+    suspend fun upsertBarns(rows: List<BarnRow>) = upsert(BARNS, ID_COLUMN, rows)
 
     suspend fun upsertLogs(logs: List<DailyLog>) {
         val updatedAt = Clock.System.now().toString()
-        upsert(DAILY_LOGS, logs.map { DailyLogRow.from(it, updatedAt) })
+        upsert(DAILY_LOGS, DAILY_LOG_CONFLICT_COLUMNS, logs.map { DailyLogRow.from(it, updatedAt) })
     }
 
     fun close() = client.close()
@@ -66,16 +79,18 @@ internal class SupabaseRestClient(
         val rows = mutableListOf<T>()
         var lastId: String? = null
         while (true) {
-            val page = client.get("$endpoint/$table") {
-                supabaseHeaders()
-                accept(ContentType.Application.Json)
-                parameter("order", "id.asc")
-                parameter("limit", PAGE_SIZE)
-                lastId?.let { id ->
-                    val escaped = id.replace("\\", "\\\\").replace("\"", "\\\"")
-                    parameter("id", "gt.\"$escaped\"")
-                }
-            }.requireSuccess("GET", table).body<List<T>>()
+            val page = request("GET", table) { url ->
+                client.get(url) {
+                    supabaseHeaders()
+                    accept(ContentType.Application.Json)
+                    parameter("order", "id.asc")
+                    parameter("limit", PAGE_SIZE)
+                    lastId?.let { id ->
+                        // PostgREST treats quotes as part of a top-level comparison value.
+                        parameter(ID_COLUMN, "gt.$id")
+                    }
+                }.requireSuccess().readBody<List<T>>()
+            }
             if (page.isEmpty()) return rows
             rows.addAll(page)
             val nextId = page.last().id
@@ -84,36 +99,74 @@ internal class SupabaseRestClient(
         }
     }
 
-    private suspend inline fun <reified T> upsert(table: String, rows: List<T>) {
+    private suspend inline fun <reified T : RemoteRow> upsert(table: String, conflictColumns: String, rows: List<T>) {
         for (batch in rows.chunked(PAGE_SIZE)) {
-            val response = client.post("$endpoint/$table") {
-                supabaseHeaders()
-                header("Prefer", "resolution=merge-duplicates,return=minimal")
-                parameter("on_conflict", "id")
-                contentType(ContentType.Application.Json)
-                setBody(batch)
+            request("POST", table) { url ->
+                val response = client.post(url) {
+                    supabaseHeaders()
+                    accept(ContentType.Application.Json)
+                    header("Prefer", "resolution=merge-duplicates,return=representation")
+                    parameter("on_conflict", conflictColumns)
+                    parameter("select", ID_COLUMN)
+                    contentType(ContentType.Application.Json)
+                    setBody(batch)
+                }.requireSuccess()
+                val savedIds = response.readBody<List<SavedRow>>().map { it.id }
+                check(savedIds.size == batch.size && savedIds.toSet() == batch.map { it.id }.toSet()) {
+                    "HTTP ${response.status.value}: expected ${batch.size} submitted rows to be returned, " +
+                        "but the returned rows did not match."
+                }
             }
-            response.requireSuccess("POST", table)
         }
     }
+
+    @Serializable
+    private data class SavedRow(val id: String)
 
     private fun HttpRequestBuilder.supabaseHeaders() {
         header("apikey", key)
         if (key.startsWith("eyJ")) bearerAuth(key)
     }
 
-    private suspend fun HttpResponse.requireSuccess(method: String, table: String): HttpResponse {
+    private suspend inline fun <T> request(method: String, table: String, send: (String) -> T): T = try {
+        check(projectUrlPattern.matches(projectUrl)) { "Set SUPABASE_URL to the Supabase project URL." }
+        check(key.isNotBlank()) { "Set SUPABASE_ANON_KEY to the project's publishable or legacy anon key." }
+        send("$projectUrl/rest/v1/$table")
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (failure: Exception) {
+        val message = failure.message ?: failure.toString()
+        val diagnostic = if (key.isEmpty()) message else message.replace(key, "[redacted]")
+        throw IllegalStateException("Supabase $method /rest/v1/$table: $diagnostic", failure)
+    }
+
+    private suspend fun HttpResponse.requireSuccess(): HttpResponse {
         if (status.isSuccess()) return this
         val errorBody = try {
             bodyAsText()
         } catch (cancelled: CancellationException) {
             throw cancelled
-        } catch (_: Exception) {
-            "<response body unavailable>"
+        } catch (failure: Exception) {
+            "Could not read the error response: ${failure.message ?: failure}"
         }
-        val diagnostic = if (key.isEmpty()) errorBody else errorBody.replace(key, "[redacted]")
-        println("Supabase $method /rest/v1/$table failed (${status.value}): $diagnostic")
-        error("Supabase $method /rest/v1/$table failed with HTTP ${status.value}.")
+        error("HTTP ${status.value} ${status.description}: $errorBody")
+    }
+
+    private suspend inline fun <reified T> HttpResponse.readBody(): T = try {
+        body<T>()
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (failure: Exception) {
+        throw IllegalStateException("HTTP ${status.value}: ${failure.message ?: failure}", failure)
+    }
+
+    private fun configureClient(config: HttpClientConfig<*>) = with(config) {
+        expectSuccess = false
+        followRedirects = false
+        install(HttpTimeout) { requestTimeoutMillis = REQUEST_TIMEOUT_MILLIS }
+        install(ContentNegotiation) {
+            json(Json { ignoreUnknownKeys = true })
+        }
     }
 }
 

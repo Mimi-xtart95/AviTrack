@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.avitrack.app.data.remote.BarnRow
-import org.avitrack.app.data.remote.SupabaseConfig
 import org.avitrack.app.data.remote.SupabaseRestClient
 import org.avitrack.app.data.seed.DemoFarmSeed
 import org.avitrack.app.domain.engine.ZootechnicalEngine
@@ -22,16 +21,17 @@ import org.avitrack.app.domain.model.SyncStatus
 import org.avitrack.app.domain.repository.FarmRepository
 import kotlin.coroutines.cancellation.CancellationException
 
-/** [pushLogs] handles demo synchronization when Supabase is unconfigured. */
-class OfflineFirstFarmRepository(
-    private val pushLogs: suspend (List<DailyLog>) -> Unit = {},
+class OfflineFirstFarmRepository internal constructor(
+    private val remote: SupabaseRestClient,
 ) : FarmRepository {
-    private val remote = if (SupabaseConfig.isConfigured) SupabaseRestClient() else null
+    constructor() : this(SupabaseRestClient())
+
     private val demoDataset = DemoFarmSeed.createDemoDataset()
     private val demoBarnIds = demoDataset.first.map { it.id }.toSet()
     private val demoLogsByDate = demoDataset.second.associateBy { it.barnId to it.epochDay }
     private val state = MutableStateFlow(createDemoState())
     private val syncMutex = Mutex()
+    private val remoteBarnIds = mutableSetOf<String>()
 
     override val barns: StateFlow<List<Barn>> = FarmStateFlow(state) { it.barns }
     override val logs: StateFlow<List<DailyLog>> = FarmStateFlow(state) { it.logs }
@@ -90,30 +90,34 @@ class OfflineFirstFarmRepository(
         val snapshot = state.value
         val pendingLogs = snapshot.logs.filter { it.syncStatus == SyncStatus.PENDING }
         val pendingBarns = snapshot.barns.filter { it.id in snapshot.pendingBarnIds }
-        remoteResult {
-            if (remote == null) {
-                if (pendingLogs.isNotEmpty()) pushLogs(pendingLogs)
-            } else {
-                remote.upsertBarns(snapshot.barns.map { barn ->
-                    BarnRow.from(barn, snapshot.barnBreeds[barn.id].orEmpty())
-                })
-                remote.upsertLogs(pendingLogs)
+        remoteResult("sync") {
+            remote.upsertBarns(pendingBarns.map { BarnRow.from(it, snapshot.barnBreeds.getValue(it.id)) })
+            remoteBarnIds.addAll(pendingBarns.map { it.id })
+            markSynced(emptyList(), pendingBarns)
+
+            val reportBarnIds = pendingLogs.map { it.barnId }.toSet()
+            val missingDemoBarns = snapshot.barns.filter {
+                it.id in reportBarnIds && it.id in demoBarnIds && it.id !in remoteBarnIds
             }
-            markSynced(pendingLogs, pendingBarns)
+            remote.insertMissingBarns(missingDemoBarns.map { BarnRow.from(it, snapshot.barnBreeds.getValue(it.id)) })
+            remoteBarnIds.addAll(missingDemoBarns.map { it.id })
+            remote.upsertLogs(pendingLogs)
+            markSynced(pendingLogs, emptyList())
         }
     }
 
-    suspend fun refreshFromRemote(): Result<Unit> = syncMutex.withLock {
-        val client = remote ?: return@withLock Result.success(Unit)
-        remoteResult {
-            val remoteBarns = client.fetchBarns()
-            val remoteLogs = client.fetchLogs().map { it.toLog() }
+    override suspend fun refreshFromRemote(): Result<Unit> = syncMutex.withLock {
+        remoteResult("refresh") {
+            val remoteBarns = remote.fetchBarns()
+            val remoteIds = remoteBarns.map { it.id }.toSet()
+            remoteBarnIds.clear()
+            remoteBarnIds.addAll(remoteIds)
+            val remoteLogs = remote.fetchLogs().map { it.toLog() }
             state.update { current ->
                 val pendingLogs = current.logs.filter { it.syncStatus == SyncStatus.PENDING }
                 val editedParentIds = current.logs
                     .filter { it !== demoLogsByDate[it.barnId to it.epochDay] }
                     .map { it.barnId }.toSet()
-                val remoteIds = remoteBarns.map { it.id }.toSet()
                 val localBarns = current.barns.filter {
                     it.id !in demoBarnIds || it.id in editedParentIds ||
                         it.id in current.pendingBarnIds || remoteBarns.isEmpty()
@@ -136,14 +140,15 @@ class OfflineFirstFarmRepository(
     }
 
     fun close() {
-        remote?.close()
+        remote.close()
     }
 
-    private suspend fun <T> remoteResult(action: suspend () -> T): Result<T> = try {
+    private suspend fun <T> remoteResult(operation: String, action: suspend () -> T): Result<T> = try {
         Result.success(action())
     } catch (cancelled: CancellationException) {
         throw cancelled
     } catch (failure: Exception) {
+        println("AviTrack $operation failed: ${failure.message ?: failure}")
         Result.failure(failure)
     }
 

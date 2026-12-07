@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="avitrack_icon_background">#963F2A</color>
+    <color name="avitrack_window_background">#FAF6F0</color>
+
+    <style name="Theme.AviTrack.Base" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/avitrack_window_background</item>
+    </style>
+    <style name="Theme.AviTrack" parent="Theme.AviTrack.Base" />
+</resources>

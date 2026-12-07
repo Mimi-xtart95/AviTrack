@@ -51,4 +51,7 @@ android {
     buildFeatures {
         compose = true
     }
+    sourceSets.named("main") {
+        res.directories.add(rootProject.layout.projectDirectory.dir("shared/src/commonMain/composeResources").asFile.path)
+    }
 }

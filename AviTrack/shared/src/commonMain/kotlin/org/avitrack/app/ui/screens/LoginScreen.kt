@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,12 +38,14 @@ import org.avitrack.app.i18n.LocalStrings
 import org.avitrack.app.ui.state.STAFF_PIN_LENGTH
 import org.avitrack.app.ui.state.StaffMember
 import org.avitrack.app.ui.state.UserRole
+import org.avitrack.app.ui.theme.AviTrackLogo
 import org.avitrack.app.ui.theme.AviTrackPrimaryButton
 import org.avitrack.app.ui.theme.AviTrackSecondaryButton
 
 private val LoginWidth = 460.dp
 private val LoginPadding = 24.dp
 private val LoginSpacing = 12.dp
+private val LoginLogoSize = 56.dp
 private val ProfileCorner = RoundedCornerShape(16.dp)
 private val ProfileBorder = 1.dp
 
@@ -65,7 +68,13 @@ fun LoginScreen(
             modifier = Modifier.align(Alignment.TopCenter).widthIn(max = LoginWidth).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(LoginSpacing),
         ) {
-            Text("AviTrack", style = MaterialTheme.typography.headlineLarge)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(LoginSpacing),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                AviTrackLogo(Modifier.size(LoginLogoSize))
+                Text("AviTrack", style = MaterialTheme.typography.headlineLarge)
+            }
             Text(strings.selectProfile, style = MaterialTheme.typography.titleLarge)
             staffMembers.forEach { member ->
                 val selected = member.id == selectedMember?.id

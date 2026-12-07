@@ -20,4 +20,6 @@ interface FarmRepository {
 
     /** Returns the number of local records that moved from pending to synced. */
     suspend fun syncPendingLogs(): Result<Int>
+
+    suspend fun refreshFromRemote(): Result<Unit>
 }

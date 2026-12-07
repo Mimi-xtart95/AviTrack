@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.AviTrack" parent="Theme.AviTrack.Base">
+        <item name="android:windowSplashScreenBackground">@color/avitrack_window_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/avitrack_mark</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/avitrack_icon_background</item>
+    </style>
+</resources>

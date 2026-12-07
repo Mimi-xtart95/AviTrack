@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContentPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -38,6 +39,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import org.avitrack.app.data.repository.OfflineFirstFarmRepository
 import org.avitrack.app.i18n.AppLanguage
@@ -51,6 +53,7 @@ import org.avitrack.app.ui.screens.OfficeDashboardScreen
 import org.avitrack.app.ui.state.AviTrackViewModel
 import org.avitrack.app.ui.state.StaffMember
 import org.avitrack.app.ui.state.UserRole
+import org.avitrack.app.ui.theme.AviTrackLogo
 import org.avitrack.app.ui.theme.AviTrackSecondaryButton
 import org.avitrack.app.ui.theme.AviTrackTheme
 import org.avitrack.app.ui.theme.LocalAviTrackColors
@@ -58,6 +61,7 @@ import org.avitrack.app.ui.theme.LocalAviTrackColors
 private val HEADER_BREAKPOINT = 768.dp
 private val HeaderPadding = 16.dp
 private val HeaderSpacing = 8.dp
+private val HeaderLogoSize = 36.dp
 private val WideHeaderSpacing = 12.dp
 private val WideIdentityMaxWidth = 210.dp
 private val CompactHeaderShape = RoundedCornerShape(12.dp)
@@ -74,11 +78,8 @@ fun App() {
     val language by viewModel.language.collectAsState()
     val isDarkTheme by viewModel.isDarkTheme.collectAsState()
     val isOnline by viewModel.isOnline.collectAsState()
-    LaunchedEffect(repository, isOnline) {
-        if (isOnline) {
-            repository.refreshFromRemote()
-            repository.syncPendingLogs()
-        }
+    LaunchedEffect(viewModel) {
+        viewModel.syncAndRefresh()
     }
     DisposableEffect(repository) {
         onDispose { repository.close() }
@@ -142,7 +143,8 @@ fun App() {
                                     barn = selectedBarn,
                                     logs = logs,
                                     onBack = { viewModel.selectBarn(null) },
-                                    onSubmit = viewModel::submitDailyLog,
+                                    // Keep the upload active when the report screen leaves composition.
+                                    onSubmit = { log -> scope.async { viewModel.submitDailyLog(log) }.await() },
                                     // Read the repository snapshot before the UI collector recomposes.
                                     readSavedLogs = { viewModel.logs.value },
                                 )
@@ -184,14 +186,21 @@ private fun AviTrackHeader(
     val networkStatus = if (online) strings.online else strings.offline
     val themeLabel = if (darkTheme) strings.dayMode else strings.nightMode
     val identity: @Composable (Modifier) -> Unit = { modifier ->
-        Column(modifier) {
-            Text("AviTrack", style = MaterialTheme.typography.titleLarge)
-            Text(
-                "${user.name.substringBefore(" (")} · $role",
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+        Row(
+            modifier = modifier,
+            horizontalArrangement = Arrangement.spacedBy(HeaderSpacing),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AviTrackLogo(Modifier.size(HeaderLogoSize))
+            Column {
+                Text("AviTrack", style = MaterialTheme.typography.titleLarge, maxLines = 1)
+                Text(
+                    "${user.name.substringBefore(" (")} · $role",
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
     val networkControl: @Composable () -> Unit = {

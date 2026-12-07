@@ -16,11 +16,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -39,7 +43,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-import org.avitrack.app.data.remote.SupabaseConfig
 import org.avitrack.app.domain.engine.ZootechnicalEngine
 import org.avitrack.app.domain.model.AlertSeverity
 import org.avitrack.app.domain.model.AlertType
@@ -49,8 +52,9 @@ import org.avitrack.app.domain.model.DailyMetrics
 import org.avitrack.app.domain.model.EarlyAlert
 import org.avitrack.app.domain.model.SyncStatus
 import org.avitrack.app.domain.time.currentEpochDay
+import org.avitrack.app.domain.time.epochDayToUtcMillis
 import org.avitrack.app.domain.time.formatEpochDay
-import org.avitrack.app.domain.time.parseEpochDay
+import org.avitrack.app.domain.time.utcMillisToEpochDay
 import org.avitrack.app.i18n.LocalStrings
 import org.avitrack.app.ui.theme.AviTrackCard
 import org.avitrack.app.ui.theme.AviTrackPrimaryButton
@@ -76,6 +80,7 @@ private val TwoFieldColumnsWidth = 540.dp
 private val WarningDialogShape = RoundedCornerShape(16.dp)
 private val WarningBorderWidth = 1.dp
 private val WarningContentMaxHeight = 360.dp
+private val CalendarHeadingPadding = 24.dp
 
 private enum class Reading {
     ANALOG_MIN, ANALOG_MAX, DIGITAL_MIN, DIGITAL_MAX, HUMIDITY, MORTALITY, FEED, WATER,
@@ -97,7 +102,7 @@ fun BarnModeScreen(
         // Start with today's UTC date. The operator can select the farm's local date.
         mutableIntStateOf(currentEpochDay())
     }
-    var showDatePicker by remember { mutableStateOf(false) }
+    var showDatePicker by remember(barn.id) { mutableStateOf(false) }
     var lastSubmissionDay by remember(barn.id) { mutableStateOf<Int?>(null) }
     var saving by remember { mutableStateOf(false) }
     var postSaveAlerts by remember(barn.id) { mutableStateOf<PostSaveAlerts?>(null) }
@@ -307,38 +312,49 @@ fun BarnModeScreen(
         ReportSubmittedDialog(barn, savedLog ?: report, onDismiss = { confirmedReport = null })
     }
     if (showDatePicker) {
-        var dateInput by remember { mutableStateOf(formatEpochDay(selectedDay)) }
-        var invalidDate by remember { mutableStateOf(false) }
-        AlertDialog(
+        ReportDatePickerDialog(
+            initialDay = selectedDay,
             onDismissRequest = { showDatePicker = false },
-            title = { Text(strings.date) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(FormSpacing)) {
-                    AviTrackTextField(
-                        value = dateInput,
-                        onValueChange = {
-                            dateInput = it
-                            invalidDate = false
-                        },
-                        label = strings.dateFormat,
-                        modifier = Modifier.fillMaxWidth(),
-                        isError = invalidDate,
-                    )
-                    if (invalidDate) Text(strings.invalidDate, color = MaterialTheme.colorScheme.error)
-                }
+            onDaySelected = { day ->
+                selectedDay = day
+                showDatePicker = false
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    val parsedDay = parseEpochDay(dateInput.trim())
-                    if (parsedDay == null) {
-                        invalidDate = true
-                    } else {
-                        selectedDay = parsedDay
-                        showDatePicker = false
-                    }
-                }) { Text(strings.confirmDate) }
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ReportDatePickerDialog(
+    initialDay: Int,
+    onDismissRequest: () -> Unit,
+    onDaySelected: (Int) -> Unit,
+) {
+    val strings = LocalStrings.current
+    val state = rememberDatePickerState(initialSelectedDateMillis = epochDayToUtcMillis(initialDay))
+    val selectedDay = state.selectedDateMillis?.let(::utcMillisToEpochDay)
+    DatePickerDialog(
+        onDismissRequest = onDismissRequest,
+        confirmButton = {
+            TextButton(
+                onClick = { selectedDay?.let(onDaySelected) },
+                enabled = selectedDay != null,
+            ) { Text(strings.confirmDate) }
+        },
+        dismissButton = { TextButton(onClick = onDismissRequest) { Text(strings.cancel) } },
+    ) {
+        DatePicker(
+            state = state,
+            modifier = Modifier.verticalScroll(rememberScrollState()),
+            title = null,
+            headline = {
+                Text(
+                    selectedDay?.let { "${strings.date} · ${formatEpochDay(it)}" } ?: strings.date,
+                    modifier = Modifier.padding(horizontal = CalendarHeadingPadding, vertical = FormSpacing),
+                    style = MaterialTheme.typography.titleLarge,
+                )
             },
-            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text(strings.cancel) } },
+            showModeToggle = false,
         )
     }
 }
@@ -421,11 +437,7 @@ private fun ReportSubmittedDialog(barn: Barn, log: DailyLog, onDismiss: () -> Un
                 Text("${strings.date}: ${formatEpochDay(log.epochDay)}")
                 Text(
                     when (log.syncStatus) {
-                        SyncStatus.SYNCED -> if (SupabaseConfig.isConfigured) {
-                            strings.reportSavedSyncedBody
-                        } else {
-                            strings.reportSavedDemoBody
-                        }
+                        SyncStatus.SYNCED -> strings.reportSavedSyncedBody
                         SyncStatus.PENDING -> strings.reportSavedPendingBody
                         SyncStatus.FAILED -> strings.syncFailed
                     },

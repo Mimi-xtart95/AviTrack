@@ -17,3 +17,37 @@ captures
 !*.xcworkspace/contents.xcworkspacedata
 **/xcshareddata/WorkspaceSettings.xcsettings
 node_modules/
+
+# Local recordings, subtitles, and editor scratch files
+*.mp4
+*.mov
+*.mkv
+*.srt
+*.MP4
+*.MOV
+*.MKV
+*.SRT
+.vscode/
+scratches/
+*.swp
+*.swo
+*.tmp
+*.bak
+
+# Local environment variables, private keys, and signing files
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.ppk
+id_rsa
+id_ed25519
+id_ecdsa
+id_dsa
